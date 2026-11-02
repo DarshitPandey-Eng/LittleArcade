@@ -15,7 +15,7 @@ A clean, responsive mini-game site built with HTML, CSS, and vanilla JavaScript.
 | Wordle-style | 5-letter word, 6 guesses | Two players race on the same hidden word |
 | Wavelength-style | Pass-and-play clue + slider | Host gives the clue; guest guesses |
 
-The new word and spectrum games are original lightweight adaptations of familiar game mechanics, not official versions or affiliated with those commercial games. The word game accepts **any five-letter A–Z input**, rather than checking a full dictionary. The spectrum game uses its own prompts and 0–4 points scoring system.
+The new word and spectrum games are original lightweight adaptations of familiar game mechanics, not official versions or affiliated with those commercial games. The word game now draws from **882 common five-letter answers**, using the same list for offline and online rounds. It accepts **any five-letter A–Z input**, rather than checking a full dictionary. The spectrum game uses its own prompts and 0–4 points scoring system.
 
 ## Run offline
 
@@ -27,7 +27,7 @@ Open `index.html` in Chrome, Edge, or Firefox. It loads entirely offline for sol
 
 1. Create a Supabase project at <https://supabase.com/dashboard>. Choose a strong database password. Wait for the project to be ready.
 2. In Supabase **Authentication → Providers → Anonymous** (label may vary), enable **Anonymous sign-ins**. The JavaScript client will create a temporary account automatically when a user creates or joins a room.
-3. Open **SQL Editor** and run the entire [`supabase.sql`](supabase.sql) file. This creates room and secret tables, read-only row-level security policies, server-side move-validation RPC functions, and a Realtime publication entry.
+3. Open **SQL Editor**, paste the **entire** [`supabase.sql`](supabase.sql) file, make sure no partial text is selected, and click **Run**. The full functions must include their closing `end;` and dollar-quote terminators (`$word_feedback$;`, `$$;`, etc.). This can be rerun if a previous attempt stopped with a syntax error. This creates room and secret tables, read-only row-level security policies, server-side move-validation RPC functions, and a Realtime publication entry.
 4. In **Project Settings → API Keys**, copy the project's **publishable key** (or legacy anon/public key) and Project URL. Edit only `supabase-config.js`:
 
    ```js
@@ -62,7 +62,9 @@ style.css           Responsive layout, theme and components
 script.js           Eight local games and shared navigation
 multiplayer.js      Supabase room UI, subscriptions and multiplayer rendering
 supabase-config.js  Your public Supabase URL/key configuration
-supabase.sql        Server-side database tables, policies and game logic
+supabase.sql        Full database setup (use if your first run failed)
+UPDATE_WORDS_ONLY.sql  Word-pool update for an existing working database
+wordle-answers.txt   882 five-letter answers (identical in JS and SQL)
 favicon.svg         Simple four-dot Little Arcade mark
 README.md           These instructions
 TEST_CHECKLIST.md   Testing and deployment checks
@@ -83,3 +85,22 @@ Local/browser tests are documented in `TEST_CHECKLIST.md`. **Live Supabase two-d
 ## Planned improvements
 
 Optional future ideas: daily word puzzle, opt-in room leaderboards, one-click rematches, player avatars, spectator mode, and a Wavelength party mode for 4–8 players.
+
+## SQL error: unterminated dollar-quoted string
+
+If Supabase reports a syntax error near `arcade_word_feedback`, it usually means the pasted selection ended before the function's final `end;` and `$word_feedback$;`. The supplied `supabase.sql` includes both. Open a **new SQL Editor tab**, paste the **whole file**, remove any selection, and run it as one script. Do not paste the error message or `-- source: dashboard` lines inside a function.
+
+To verify the larger dictionary after SQL succeeds, run this in a **separate SQL Editor query**:
+
+```sql
+select cardinality(public.arcade_words()) as available_wordle_answers;
+```
+
+For an existing **working** installation, run `UPDATE_WORDS_ONLY.sql` instead of the full setup to expand the online pool. `CREATE OR REPLACE FUNCTION public.arcade_words()` updates the pool for newly created/restarted online Wordle rounds. A room currently in progress keeps its existing secret until restarted. See also `wordle-answers.txt` for the offline/online shared list.
+
+### After updating the word list
+
+- Replace your deployed `script.js` with the updated file from the ZIP; offline Wordle uses this list.
+- Run `supabase.sql` if your first database setup failed, or `UPDATE_WORDS_ONLY.sql` if multiplayer was already working; online Wordle uses the SQL list.
+- Redeploy Vercel and hard-refresh the page (**Ctrl + Shift + R**). An existing online room retains its current secret word until the room is restarted.
+- 882 answers were checked for length, uniqueness, and identical ordering in JavaScript and SQL. SQL delimiters were structurally checked, but executing against your actual Supabase database remains unverified.

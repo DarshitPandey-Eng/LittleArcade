@@ -1,4 +1,5 @@
--- Little Arcade multiplayer schema · run ONCE in Supabase SQL Editor.
+-- Little Arcade multiplayer schema. Paste/execute this COMPLETE file in Supabase SQL Editor.
+-- CREATE OR REPLACE functions and idempotent policies make it safe to rerun after a failed installation.
 -- Browser clients have read-only room table access; all moves are checked by RPCs.
 -- Requires Supabase Auth > Anonymous Sign-Ins enabled.
 
@@ -39,24 +40,102 @@ create policy "Members can read rooms" on public.arcade_rooms
 -- Secrets have NO client policies and NO client privileges.
 -- SECURE functions below access secrets after validating room membership.
 
+-- Shared 5-letter answer pool: kept identical to WORD_ANSWERS in script.js.
+-- Re-running this CREATE OR REPLACE FUNCTION updates future online rounds.
 create or replace function public.arcade_words()
-returns text[] language sql immutable set search_path = '' as $$
+returns text[] language sql immutable set search_path = '' as $words$
   select array[
-    'APPLE','BEACH','BREAD','BRAVE','BRICK','BRUSH','CABLE','CANDY','CHAIR','CHARM',
-    'CHESS','CLOUD','COAST','CRANE','CREAM','CROWN','DANCE','DREAM','DRIVE','EARTH',
-    'EIGHT','FAITH','FIELD','FLAME','FLASH','FLOOR','FOCUS','FRAME','FRUIT','GHOST',
-    'GIANT','GLASS','GLOVE','GRAPE','GREEN','GROUP','HEART','HONEY','HORSE','HOUSE',
-    'HUMAN','IDEAL','INDEX','JUICE','KNIFE','LASER','LAUGH','LEARN','LEMON','LIGHT',
-    'LUNCH','MAGIC','MANGO','MARCH','METAL','MIGHT','MONEY','MOTOR','MOUSE','MUSIC',
-    'NIGHT','OCEAN','OLIVE','PAINT','PAPER','PARTY','PEACH','PHONE','PIANO','PILOT',
-    'PIZZA','PLANT','PLATE','POINT','POWER','PRIDE','PRIZE','QUEEN','QUICK','RADIO',
-    'RANGE','RIVER','ROBOT','ROUND','SCALE','SCORE','SHAPE','SHARE','SHINE','SHIRT',
-    'SHORE','SKILL','SMILE','SOLAR','SOUND','SPACE','SPARK','SPEED','SPOON','SPORT',
-    'STACK','STAGE','STARS','STONE','STORY','SUGAR','SWEET','TABLE','TEACH','THEME',
-    'THINK','THREE','TIGER','TIMER','TOAST','TODAY','TOKEN','TRAIN','TRUST','UNITY',
-    'VALUE','VIDEO','VIRUS','VOICE','WATER','WHEEL','WHITE','WORLD','WRITE','YOUNG'
+    'ABOUT', 'ABOVE', 'ABUSE', 'ACTOR', 'ACUTE', 'ADAPT', 'ADMIT', 'ADOPT', 'ADULT', 'AFTER',
+    'AGAIN', 'AGENT', 'AGILE', 'AGREE', 'AHEAD', 'AISLE', 'ALARM', 'ALBUM', 'ALERT', 'ALIEN',
+    'ALIKE', 'ALIVE', 'ALLOW', 'ALONE', 'ALONG', 'ALTER', 'AMBER', 'AMONG', 'ANGEL', 'ANGER',
+    'ANGLE', 'ANGRY', 'ANIME', 'ANKLE', 'ANNOY', 'APART', 'APPLE', 'ARENA', 'ARGUE', 'ARISE',
+    'ARROW', 'ASIDE', 'ASSET', 'AUDIO', 'AVOID', 'AWAKE', 'AWARD', 'AWARE', 'BADGE', 'BAKER',
+    'BASIC', 'BASIS', 'BATCH', 'BATON', 'BEACH', 'BEGIN', 'BEING', 'BELLY', 'BELOW', 'BENCH',
+    'BERRY', 'BIRTH', 'BLACK', 'BLADE', 'BLAME', 'BLANK', 'BLAST', 'BLEND', 'BLESS', 'BLIND',
+    'BLOCK', 'BLOOM', 'BLOWN', 'BLUES', 'BLUFF', 'BLUNT', 'BOARD', 'BONUS', 'BOOST', 'BOOTH',
+    'BOUND', 'BRAIN', 'BRAND', 'BRAVE', 'BREAD', 'BREAK', 'BREED', 'BRICK', 'BRIEF', 'BRING',
+    'BROAD', 'BROKE', 'BROWN', 'BRUSH', 'BUILD', 'BUILT', 'BUNCH', 'BURST', 'BUYER', 'CABIN',
+    'CABLE', 'CAMEL', 'CANAL', 'CANDY', 'CAPER', 'CARGO', 'CARRY', 'CATCH', 'CAUSE', 'CHAIN',
+    'CHAIR', 'CHALK', 'CHAMP', 'CHARM', 'CHART', 'CHASE', 'CHEAP', 'CHEER', 'CHESS', 'CHEST',
+    'CHIEF', 'CHILD', 'CHILL', 'CHIPS', 'CHOIR', 'CHOSE', 'CHUNK', 'CIVIC', 'CLAIM', 'CLASS',
+    'CLEAN', 'CLEAR', 'CLERK', 'CLICK', 'CLIMB', 'CLOSE', 'CLOTH', 'CLOUD', 'CLOWN', 'COACH',
+    'COAST', 'COLOR', 'COMET', 'COMIC', 'CORAL', 'COUNT', 'COURT', 'COVER', 'CRACK', 'CRAFT',
+    'CRANE', 'CRASH', 'CRAZY', 'CREAM', 'CREEK', 'CRIME', 'CRISP', 'CROSS', 'CROWD', 'CROWN',
+    'CRUSH', 'CURVE', 'CYCLE', 'DAILY', 'DAIRY', 'DANCE', 'DEBUT', 'DECAY', 'DELAY', 'DEPTH',
+    'DEVIL', 'DIARY', 'DIGIT', 'DINER', 'DIVER', 'DOING', 'DOUBT', 'DOZEN', 'DRAFT', 'DRAIN',
+    'DRAMA', 'DRAWN', 'DREAM', 'DRESS', 'DRIFT', 'DRINK', 'DRIVE', 'DROWN', 'DRUMS', 'DRUNK',
+    'DUSTY', 'EAGER', 'EARLY', 'EARTH', 'EASEL', 'EATEN', 'EERIE', 'EIGHT', 'ELBOW', 'ELDER',
+    'ELECT', 'ELITE', 'EMPTY', 'ENEMY', 'ENJOY', 'ENTER', 'ENTRY', 'EQUAL', 'ERROR', 'ESSAY',
+    'EVENT', 'EVERY', 'EXACT', 'EXIST', 'EXTRA', 'FABLE', 'FACED', 'FACTS', 'FAIRY', 'FAITH',
+    'FALSE', 'FANCY', 'FATAL', 'FAVOR', 'FEAST', 'FENCE', 'FEVER', 'FIBER', 'FIELD', 'FIERY',
+    'FIFTH', 'FIGHT', 'FILES', 'FINAL', 'FINCH', 'FIRST', 'FIXED', 'FLAIR', 'FLAKE', 'FLAME',
+    'FLASH', 'FLEET', 'FLESH', 'FLOAT', 'FLOOD', 'FLOOR', 'FLOUR', 'FLUID', 'FOCUS', 'FORCE',
+    'FORGE', 'FORTH', 'FOUND', 'FRAME', 'FRESH', 'FRONT', 'FROST', 'FROZE', 'FRUIT', 'FULLY',
+    'FUNNY', 'GAMES', 'GATES', 'GAUGE', 'GEESE', 'GENIE', 'GENRE', 'GHOST', 'GIANT', 'GIVEN',
+    'GLARE', 'GLASS', 'GLEAM', 'GLIDE', 'GLOBE', 'GLORY', 'GLOVE', 'GOOSE', 'GRACE', 'GRADE',
+    'GRAIN', 'GRAND', 'GRANT', 'GRAPE', 'GRAPH', 'GRASS', 'GRAVY', 'GREAT', 'GREEN', 'GRIEF',
+    'GRILL', 'GRIND', 'GRINS', 'GROUP', 'GROVE', 'GUARD', 'GUESS', 'GUEST', 'GUIDE', 'GUILD',
+    'GUILT', 'HABIT', 'HANDS', 'HANDY', 'HAPPY', 'HARDY', 'HARSH', 'HASTE', 'HATCH', 'HATED',
+    'HAVEN', 'HAZEL', 'HEARD', 'HEART', 'HEAVY', 'HELLO', 'HENCE', 'HERBS', 'HIKER', 'HILLS',
+    'HINGE', 'HINTS', 'HIRED', 'HOBBY', 'HOLLY', 'HOMES', 'HONEY', 'HONOR', 'HOOKS', 'HOPES',
+    'HORSE', 'HOTEL', 'HOUSE', 'HOVER', 'HUMAN', 'HUMOR', 'HURRY', 'HURTS', 'ICONS', 'IDEAL',
+    'IMAGE', 'IMPLY', 'INBOX', 'INDEX', 'INFER', 'INNER', 'INPUT', 'ISSUE', 'ITEMS', 'IVORY',
+    'JELLY', 'JEWEL', 'JOINT', 'JOKER', 'JOLLY', 'JUDGE', 'JUICE', 'JUMPS', 'KAYAK', 'KEEPS',
+    'KICKS', 'KINDS', 'KINGS', 'KITES', 'KNEEL', 'KNIFE', 'KNOCK', 'KNOWN', 'LABEL', 'LABOR',
+    'LACKS', 'LADEN', 'LAKES', 'LARGE', 'LASER', 'LATER', 'LAUGH', 'LAYER', 'LEADS', 'LEAFY',
+    'LEAKS', 'LEAPS', 'LEARN', 'LEAST', 'LEAVE', 'LEDGE', 'LEMON', 'LEVEL', 'LEVER', 'LIGHT',
+    'LILAC', 'LIMIT', 'LINEN', 'LINKS', 'LIONS', 'LITER', 'LIVED', 'LIVER', 'LOCAL', 'LOGIC',
+    'LOOSE', 'LOVED', 'LOVER', 'LUCKY', 'LUNAR', 'LUNCH', 'LYRIC', 'MAGIC', 'MAJOR', 'MAKER',
+    'MAKES', 'MANGO', 'MAPLE', 'MARCH', 'MATCH', 'MAYBE', 'MEALS', 'MEANT', 'MEDIA', 'MERGE',
+    'MERIT', 'MERRY', 'METAL', 'METER', 'MICRO', 'MIDST', 'MIGHT', 'MILES', 'MINDS', 'MINER',
+    'MINUS', 'MIXED', 'MODEL', 'MOIST', 'MOLAR', 'MONEY', 'MONTH', 'MOODY', 'MORAL', 'MOTOR',
+    'MOUNT', 'MOUSE', 'MOVER', 'MOVIE', 'MUDDY', 'MURAL', 'MUSIC', 'NAKED', 'NAMES', 'NAVAL',
+    'NEEDS', 'NERVE', 'NEVER', 'NEWER', 'NICHE', 'NIGHT', 'NOBLE', 'NOISE', 'NORTH', 'NOTED',
+    'NOTES', 'NOVEL', 'NURSE', 'OCCUR', 'OCEAN', 'OFFER', 'OFTEN', 'OLIVE', 'ONION', 'OPERA',
+    'ORBIT', 'ORDER', 'ORGAN', 'OTHER', 'OUGHT', 'OUTER', 'OWNER', 'OZONE', 'PACED', 'PAGES',
+    'PAINT', 'PALER', 'PANEL', 'PANIC', 'PAPER', 'PARKS', 'PARTS', 'PARTY', 'PATCH', 'PAUSE',
+    'PEACH', 'PEARL', 'PEDAL', 'PENNY', 'PERCH', 'PHASE', 'PHONE', 'PIANO', 'PIECE', 'PILOT',
+    'PITCH', 'PIXEL', 'PIZZA', 'PLACE', 'PLAIN', 'PLANE', 'PLANT', 'PLATE', 'PLAZA', 'PLEAD',
+    'PLEAS', 'PLIED', 'PLUCK', 'PLUMB', 'PLUME', 'POEMS', 'POETS', 'POINT', 'POLAR', 'PONDS',
+    'PORCH', 'POSED', 'POUND', 'POWER', 'PRESS', 'PRICE', 'PRIDE', 'PRIME', 'PRINT', 'PRIOR',
+    'PRIZE', 'PROBE', 'PROOF', 'PROUD', 'PROVE', 'PULSE', 'PUNCH', 'PUPIL', 'PURSE', 'QUART',
+    'QUEEN', 'QUEST', 'QUEUE', 'QUICK', 'QUIET', 'QUITE', 'QUOTA', 'RACES', 'RACKS', 'RADIO',
+    'RAINY', 'RAISE', 'RALLY', 'RANCH', 'RANGE', 'RAPID', 'RATIO', 'REACH', 'REACT', 'READY',
+    'REALM', 'REBEL', 'REFER', 'RELAX', 'RELAY', 'RENTS', 'REPLY', 'RERUN', 'RESET', 'RIDER',
+    'RIDGE', 'RIGHT', 'RINGS', 'RIPEN', 'RISEN', 'RISES', 'RISKY', 'RIVAL', 'RIVER', 'ROADS',
+    'ROAST', 'ROBOT', 'ROCKS', 'ROLES', 'ROMAN', 'ROOMS', 'ROOTS', 'ROUGH', 'ROUND', 'ROYAL',
+    'RUGBY', 'RULER', 'RURAL', 'SADLY', 'SAINT', 'SALAD', 'SALES', 'SALON', 'SALTY', 'SANDY',
+    'SATIN', 'SAUCE', 'SAVED', 'SCALE', 'SCARY', 'SCENE', 'SCENT', 'SCOOP', 'SCOPE', 'SCORE',
+    'SCOUT', 'SCRAP', 'SCREW', 'SEATS', 'SEEDS', 'SEEMS', 'SENSE', 'SERVE', 'SETUP', 'SEVEN',
+    'SHADE', 'SHAKE', 'SHAPE', 'SHARE', 'SHARP', 'SHEEP', 'SHEET', 'SHELL', 'SHIFT', 'SHINE',
+    'SHIRT', 'SHOCK', 'SHOES', 'SHOOT', 'SHORE', 'SHORT', 'SHOWN', 'SIGHT', 'SIGNS', 'SILLY',
+    'SINCE', 'SIREN', 'SITES', 'SIXTH', 'SIZED', 'SIZES', 'SKATE', 'SKIES', 'SKILL', 'SLATE',
+    'SLEEP', 'SLICE', 'SLIDE', 'SLOPE', 'SMALL', 'SMART', 'SMELL', 'SMILE', 'SMOKE', 'SNACK',
+    'SNAKE', 'SNEAK', 'SNOOP', 'SOCKS', 'SOLAR', 'SOLID', 'SOLVE', 'SONGS', 'SORRY', 'SOUND',
+    'SOUTH', 'SPACE', 'SPARE', 'SPARK', 'SPEAK', 'SPEED', 'SPELL', 'SPEND', 'SPICE', 'SPICY',
+    'SPIKE', 'SPILL', 'SPINE', 'SPLIT', 'SPOIL', 'SPOKE', 'SPOON', 'SPORT', 'SPRAY', 'SQUAD',
+    'SQUAT', 'STACK', 'STAGE', 'STAIR', 'STAKE', 'STAND', 'STARK', 'STARS', 'START', 'STATE',
+    'STEAK', 'STEAL', 'STEAM', 'STEEL', 'STEEP', 'STICK', 'STIFF', 'STILL', 'STOCK', 'STOLE',
+    'STOMP', 'STONE', 'STOOD', 'STORE', 'STORM', 'STORY', 'STRAP', 'STRAW', 'STRIP', 'STUCK',
+    'STUFF', 'STYLE', 'SUGAR', 'SUNNY', 'SUPER', 'SURGE', 'SWAMP', 'SWARM', 'SWEAR', 'SWEET',
+    'SWEPT', 'SWIFT', 'SWING', 'SWIRL', 'SWORD', 'TABLE', 'TAKEN', 'TALKS', 'TANGO', 'TASTE',
+    'TAXES', 'TEACH', 'TEAMS', 'TEARS', 'TEMPO', 'TENDS', 'TENSE', 'THANK', 'THEME', 'THICK',
+    'THIEF', 'THING', 'THINK', 'THORN', 'THOSE', 'THREE', 'THROW', 'THUMB', 'TIDAL', 'TIGER',
+    'TIGHT', 'TILES', 'TIMER', 'TIMES', 'TIRED', 'TITLE', 'TOAST', 'TODAY', 'TOKEN', 'TOOLS',
+    'TOOTH', 'TOPIC', 'TOTAL', 'TOUCH', 'TOUGH', 'TOWER', 'TOWNS', 'TRACE', 'TRACK', 'TRADE',
+    'TRAIL', 'TRAIN', 'TRIAL', 'TRIBE', 'TRICK', 'TRIED', 'TRIPS', 'TRUCK', 'TRULY', 'TRUNK',
+    'TRUST', 'TULIP', 'TUNED', 'TWICE', 'TWINS', 'TWIST', 'UNCLE', 'UNDER', 'UNFIT', 'UNION',
+    'UNITE', 'UNITY', 'UNTIL', 'UPPER', 'UPSET', 'URBAN', 'USAGE', 'USUAL', 'VALID', 'VALUE',
+    'VALVE', 'VAPOR', 'VAULT', 'VENOM', 'VENUE', 'VERGE', 'VERSE', 'VESTS', 'VIDEO', 'VIEWS',
+    'VIGOR', 'VINYL', 'VIRUS', 'VITAL', 'VIVID', 'VOICE', 'VOTER', 'VOWEL', 'WAGES', 'WAIST',
+    'WAITS', 'WALKS', 'WALLS', 'WANTS', 'WASTE', 'WATCH', 'WATER', 'WAVES', 'WEARY', 'WEIGH',
+    'WEIRD', 'WHEAT', 'WHEEL', 'WHERE', 'WHILE', 'WHIRL', 'WHITE', 'WHOLE', 'WHOSE', 'WIDER',
+    'WIDTH', 'WIELD', 'WINDS', 'WINES', 'WINGS', 'WIPER', 'WIRED', 'WISER', 'WITCH', 'WOMAN',
+    'WOMEN', 'WOODS', 'WORLD', 'WORRY', 'WORSE', 'WORTH', 'WOUND', 'WRAPS', 'WRIST', 'WRITE',
+    'WRONG', 'YACHT', 'YARDS', 'YEARS', 'YEAST', 'YIELD', 'YOUNG', 'YOUTH', 'ZEBRA', 'ZESTY',
+    'ZONAL', 'ZONES'
   ]::text[];
-$$;
+$words$;
 
 create or replace function public.arcade_new_state(p_game text)
 returns jsonb language plpgsql volatile set search_path = '' as $$
@@ -75,7 +154,7 @@ $$;
 
 -- Word hints: G = correct, Y = present elsewhere, X = absent.
 create or replace function public.arcade_word_feedback(p_guess text, p_word text)
-returns jsonb language plpgsql immutable set search_path = '' as $$
+returns jsonb language plpgsql immutable set search_path = '' as $word_feedback$
 declare marks text[] := array['X','X','X','X','X']; remaining integer[] := array[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]; i int; ix int;
 begin
   for i in 1..5 loop
@@ -95,7 +174,7 @@ begin
   end loop;
   return to_jsonb(marks);
 end;
-$$;
+$word_feedback$;
 
 create or replace function public.create_arcade_room(p_game text, p_name text)
 returns uuid language plpgsql security definer set search_path = '' as $$

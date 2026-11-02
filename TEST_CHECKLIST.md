@@ -45,3 +45,15 @@ Tested with Chromium via Playwright using the provided HTML/CSS/JS injected in a
 - [x] No JavaScript exceptions in the mocked online UI checks
 
 The mocked test substitutes the network layer; it **does not** execute `supabase.sql` or prove the deployed database works. Live setup must still be checked by the owner.
+
+## Word list and SQL patch (this update)
+
+- [x] Word list expanded from 130 to **882** distinct uppercase five-letter answers.
+- [x] Offline JavaScript answer pool and online SQL answer pool are identical.
+- [x] SQL dollar-quoted blocks checked for balanced opening and closing tags.
+- [x] `arcade_word_feedback` uses the named `$word_feedback$` delimiter and has a complete `end;`.
+- [x] Browser: Wordle can be won with a newly generated secret; restart and invalid input tested.
+- [x] Browser: repeated-letter feedback checked.
+- [x] Browser: game selection/restart for all eight games, theme toggle, and nine viewports from 320 to 1920 px.
+- [ ] Execute the full SQL against a real Supabase project to confirm function compilation/permissions.
+- [ ] Test Wordle online from two separate browser sessions after deploying.
