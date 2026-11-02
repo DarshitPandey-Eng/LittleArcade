@@ -1,102 +1,85 @@
 # Little Arcade
 
-Little Arcade is a simple browser-based mini-games website built using HTML, CSS, and JavaScript.
+A clean, responsive mini-game site built with HTML, CSS, and vanilla JavaScript. Play eight games locally, or connect a free Supabase project to challenge a friend in a private online room.
 
-The idea behind this project was to bring a few classic games together in one place with a clean and easy-to-use interface. The website works on both desktop and mobile devices and includes a light and dark theme.
+## Games
 
-## Games Included
+| Game | Offline | Online room |
+| --- | --- | --- |
+| Tic-Tac-Toe | Two players on one screen | Two players take turns |
+| Rock Paper Scissors | Against the computer | — |
+| Number Guess | Guess 1–100 | — |
+| Memory Match | Match 6 pairs | — |
+| Reaction Test | Reaction speed in milliseconds | — |
+| Quick Math | 10 arithmetic questions | — |
+| Wordle-style | 5-letter word, 6 guesses | Two players race on the same hidden word |
+| Wavelength-style | Pass-and-play clue + slider | Host gives the clue; guest guesses |
 
-**1. Tic-Tac-Toe**
+The new word and spectrum games are original lightweight adaptations of familiar game mechanics, not official versions or affiliated with those commercial games. The word game accepts **any five-letter A–Z input**, rather than checking a full dictionary. The spectrum game uses its own prompts and 0–4 points scoring system.
 
-A two-player game where players take turns placing X and O on a 3×3 grid. The first player to complete a row, column, or diagonal wins.
+## Run offline
 
-**2. Rock Paper Scissors**
+Open `index.html` in Chrome, Edge, or Firefox. It loads entirely offline for solo/local games. No build tools are needed. The optional online mode needs internet, a configured Supabase project, and two different signed-in browser sessions.
 
-Play against the computer. The computer randomly selects rock, paper, or scissors, and the result is displayed after each round.
+## Connect Supabase multiplayer
 
-**3. Number Guess**
+**You must do these steps before online multiplayer works.** The ZIP contains no user-specific database credentials and cannot create a Supabase project for you.
 
-Guess a randomly generated number between 1 and 100. The game gives hints to help you find the correct number.
+1. Create a Supabase project at <https://supabase.com/dashboard>. Choose a strong database password. Wait for the project to be ready.
+2. In Supabase **Authentication → Providers → Anonymous** (label may vary), enable **Anonymous sign-ins**. The JavaScript client will create a temporary account automatically when a user creates or joins a room.
+3. Open **SQL Editor** and run the entire [`supabase.sql`](supabase.sql) file. This creates room and secret tables, read-only row-level security policies, server-side move-validation RPC functions, and a Realtime publication entry.
+4. In **Project Settings → API Keys**, copy the project's **publishable key** (or legacy anon/public key) and Project URL. Edit only `supabase-config.js`:
 
-**4. Memory Match**
+   ```js
+   window.LITTLE_ARCADE_SUPABASE = {
+       url: "https://YOUR-PROJECT.supabase.co",
+       publishableKey: "YOUR_PUBLIC_KEY"
+   };
+   ```
 
-Flip cards and try to find matching pairs. The goal is to match all the cards using as few moves as possible.
+5. **Never put a service-role/secret key, database password, or user token into browser files.** The public key is intended for frontend use only when your database uses proper row-level security policies.
+6. Deploy the complete folder to Vercel, replacing the files in your existing project. The website is static; `index.html` must be served at the root. You may alternatively upload the files to GitHub and let Vercel deploy them.
+7. Test in **two separate browsers or different devices**. Open Tic-Tac-Toe, Wordle-style, or Wavelength-style. Player A selects **Play with friends → Create room**. Player B uses **Play with friends → Join room** with the 8-character code. The button **Copy invite** also shares a direct `#room=` link.
 
-**5. Reaction Test**
+### How the online games work
 
-Test your reaction speed by clicking at the right moment. The game measures your response time in milliseconds.
+- Only room members may read a room. No client may directly update the room table.
+- User moves go to server-side PostgreSQL functions (`arcade_action`) that validate room membership, turns, and game rules.
+- Wordle secret words and Wavelength targets are stored in a separate table with no client read permission. The target is shown to the Wavelength clue giver only, and appears in the public state only after a guess.
+- Supabase Realtime **Postgres Changes** updates both browsers when a room changes. For a small hobby app this is easy to maintain; for production scale, evaluate Broadcast and rate limiting.
+- Host is X in Tic-Tac-Toe and clue giver in Wavelength. Guest is O/guesser. Only host can restart the *online* round. In Wordle-style, each player has six private guess attempts and the first correct player wins.
+- Room membership is attached to the anonymous Supabase session. Clearing browser storage or using a different device creates a different session. A disconnected room remains until manually deleted/cleaned up; there is no automated expiration or kick system yet.
 
-**6. Quick Math**
+### Security and deployment notes
 
-Solve randomly generated arithmetic questions and check how many you can answer correctly.
+The SQL uses Postgres RLS, restricts table writes, and validates game actions inside `SECURITY DEFINER` functions with membership checks. This is a solid **prototype**, not an audited production multiplayer service. Before public scaling add abuse protection (anonymous-auth rate limits/CAPTCHA), room cleanup, room reporting/moderation as appropriate, and monitor Supabase quotas. Avoid putting secrets in client-side JS, GitHub commits, or screenshots.
 
-## Features
+## Project structure
 
-- Six playable mini-games
-- Clean and responsive user interface
-- Light and dark mode
-- Desktop and mobile support
-- Score and result displays
-- Restart options for each game
-- Basic input validation
-- No login or account required
-- Works offline
-
-## Technologies Used
-
-- **HTML5:** Structure and content of the website
-- **CSS3:** Styling, layout, animations, and responsive design
-- **JavaScript:** Game logic, user interactions, scoring, and theme switching
-
-The project uses plain HTML, CSS, and JavaScript without any external frameworks or libraries.
-
-## How to Run
-
-1. Download or clone this repository.
-2. Extract the files if downloaded as a ZIP.
-3. Open the project folder.
-4. Open `index.html` in a web browser.
-5. Select a game and start playing.
-
-No additional installation or server is required.
-
-## Project Structure
-
-```text
-little-arcade/
-├── index.html
-├── style.css
-├── script.js
-└── README.md
+```
+index.html          Page structure and eight game sections
+style.css           Responsive layout, theme and components
+script.js           Eight local games and shared navigation
+multiplayer.js      Supabase room UI, subscriptions and multiplayer rendering
+supabase-config.js  Your public Supabase URL/key configuration
+supabase.sql        Server-side database tables, policies and game logic
+favicon.svg         Simple four-dot Little Arcade mark
+README.md           These instructions
+TEST_CHECKLIST.md   Testing and deployment checks
 ```
 
-- `index.html` contains the website structure.
-- `style.css` contains the design and responsive layouts.
-- `script.js` contains the logic for all six games.
+## Editing and debugging
 
-## What I Learned
+- Use **F12 → Console** to find JavaScript exceptions.
+- Edit game rules and restart functions in `script.js`; keep `gameDetails` instructions aligned with any changes.
+- The public room state and allowed actions are managed in `supabase.sql`; changes to online rules may require editing both SQL and `multiplayer.js`.
+- Adjust CSS variables near the top of `style.css` for color themes, then check layouts at 375px and 1440px.
+- The dark/light preference uses localStorage where available.
 
-While working on this project, I learned more about:
+## Testing status
 
-- Creating layouts using HTML and CSS
-- Using Flexbox and Grid for responsive designs
-- Handling button clicks with JavaScript event listeners
-- Working with arrays, functions, and conditional statements
-- Updating HTML elements dynamically using JavaScript
-- Using timers and random numbers in games
-- Implementing light and dark mode
-- Debugging and fixing issues in game logic
+Local/browser tests are documented in `TEST_CHECKLIST.md`. **Live Supabase two-device testing has not been performed**, because no Supabase project credentials were provided. You should perform the two-browser tests after configuration before announcing the multiplayer feature as live.
 
-## Future Improvements
+## Planned improvements
 
-Some features I would like to add in the future are:
-
-- More mini-games
-- Sound effects with an option to mute them
-- Difficulty settings for selected games
-- High scores and achievements
-- Multiplayer features
-
-## About
-
-This project was created as a first-year web development project to practice frontend development and JavaScript programming.
+Optional future ideas: daily word puzzle, opt-in room leaderboards, one-click rematches, player avatars, spectator mode, and a Wavelength party mode for 4–8 players.

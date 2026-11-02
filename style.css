@@ -236,3 +236,87 @@ body {
     .game-nav-item, .rps-choice, .ttt-cell, .memory-tile, .restart-button, .theme-toggle, .primary-button, .math-meter::-webkit-progress-value { transition: none !important; }
     .rps-choice:hover:not(:disabled), .memory-tile:hover:not(:disabled) { transform: none; }
 }
+
+/* V3 — eight games, quieter product-style details and online rooms */
+:root { --violet: #7667d8; }
+:root[data-theme="dark"] { --violet: #afa2ff; }
+.hero { position: relative; }
+.hero::after { content: ""; width: 78px; height: 4px; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--violet)); position: absolute; bottom: 13px; left: var(--page-pad); opacity: .7; }
+.game-card, .game-navigation { transition: border-color .2s ease; }
+.game-card:hover, .game-navigation:hover { border-color: color-mix(in srgb, var(--border) 75%, var(--accent)); }
+.nav-label strong { font-size: 12.5px; }
+.game-navigation { padding-bottom: 15px; }
+.game-nav-item { padding-top: 11px; padding-bottom: 11px; }
+.online-dot { background: #35ad7d; }
+.multiplayer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px clamp(20px, 3vw, 40px); border-bottom: 1px solid var(--border); background: var(--surface-subtle); min-height: 58px; }
+.multiplayer-bar > span { color: var(--muted-strong); font-size: 12px; }
+.multiplayer-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.room-button, .room-leave { font: inherit; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 11px; padding: 9px 13px; font-weight: 650; font-size: 12px; white-space: nowrap; }
+.room-button:hover, .room-leave:hover { border-color: var(--accent); background: var(--accent-soft); }
+#online-open { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 25%, var(--border)); color: var(--ink); }
+#online-open span { margin-left: 6px; color: var(--accent); }
+.wordle-wrap { width: min(100%, 350px); margin: auto; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.wordle-board { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); grid-template-rows: repeat(6,auto); gap: 6px; width: min(100%,305px); margin: 0 auto 14px; }
+.wordle-cell { aspect-ratio: 1; min-width: 0; background: var(--surface-soft); border: 1px solid var(--border); display: grid; place-items: center; border-radius: 9px; font-weight: 760; font-size: clamp(16px,3vw,25px); color: var(--ink); }
+.wordle-correct { background: #318a68; border-color: #318a68; color: #fff; }
+.wordle-present { background: #be9650; border-color: #be9650; color: #fff; }
+.wordle-absent { background: #727781; border-color: #727781; color: #fff; }
+.wordle-form { margin: 0 auto; max-width: 305px; }
+.wordle-form input { text-transform: uppercase; letter-spacing: .16em; font-weight: 690; }
+.wordle-legend { display:flex; justify-content: center; flex-wrap:wrap; gap: 8px 15px; font-size: 10px; color: var(--muted); margin: 4px 0 0; }
+.wordle-legend span { display:flex; align-items:center; gap:5px; }
+.wordle-legend i { width: 9px; height: 9px; display: inline-block; border-radius: 3px; }
+.tile-correct { background: #318a68; }.tile-present { background: #be9650; }.tile-absent { background: #727781; }
+.wavelength-wrap { width: min(100%,540px); margin: auto; padding: 6px 0 18px; }
+.spectrum-labels { display:flex; justify-content:space-between; align-items:center; font-size:clamp(14px,2vw,18px); gap:18px; margin-bottom: 18px; }
+.spectrum-labels strong { max-width: 42%; font-weight: 680; }.spectrum-labels strong:last-child { text-align:right; }
+.spectrum-labels span { color: var(--muted); }
+.spectrum-track { position: relative; border-radius: 999px; height: 31px; margin: 0 6px 24px; background:linear-gradient(90deg,#6a8ab3 0%,#b3a2cf 32%,#e0b5a2 65%,#e89962 100%); box-shadow: inset 0 1px 5px #0002; }
+.spectrum-target { position:absolute; top:-7px; height:45px; width:5px; background:#1e2a35; border:2px solid #fff; box-shadow:0 1px 5px #0006; border-radius:99px; transform:translateX(-50%); }
+.spectrum-needle { position:absolute; top:-5px; height:41px; width:3px; background:white; border:1px solid #344; box-shadow:0 1px 5px #0006; transform:translateX(-50%); }
+.wl-role { text-align:center; color:var(--accent); margin-bottom:10px; }
+#wl-clue-wrap, #wl-guess-wrap { max-width:450px; margin:22px auto 0; }
+#wl-clue-wrap label, #wl-guess-wrap label { display:block; margin-bottom: 11px; }
+.wl-clue-display { text-align:center; font-size:clamp(17px,2.4vw,24px); font-weight:650; margin: 12px 0 20px; }
+.wl-slider { display:block; width:100%; accent-color:var(--accent); margin: 11px 0 18px; }
+.wl-submit { width:100%; }
+.modal-backdrop { position:fixed; inset:0; background:rgb(10 15 25 / 55%); display:grid; place-items:center; padding:16px; z-index:100; backdrop-filter:blur(4px); }
+.online-dialog { width:min(100%,470px); max-height:min(92svh,750px); overflow-y:auto; border:1px solid var(--border); border-radius:21px; background:var(--surface); box-shadow:0 26px 95px rgb(0 0 0 / 26%); padding:26px; }
+.dialog-head { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; }
+.dialog-head h2 { font-size:29px; letter-spacing:-.05em; margin:6px 0 0; }
+.icon-button { border:1px solid var(--border); background:var(--surface-soft); color:var(--ink); width:34px; height:34px; border-radius:50%; font-size:21px; line-height:1; }
+.dialog-copy { margin:14px 0 20px; font-size:13px; color:var(--muted-strong); line-height:1.7; }
+.form-label { display:block; color:var(--muted); font-size:10px; letter-spacing:1px; font-weight:760; margin-bottom:9px; }
+.room-input { width:100%; height:44px; border:1px solid var(--border); border-radius:10px; padding:0 12px; background:var(--surface); color:var(--ink); outline-offset:2px; }
+.dialog-buttons { display:flex; flex-direction:column; gap:14px; margin-top:18px; }
+.dialog-buttons > .primary-button { width:100%; }
+.join-form { display:flex; gap:9px; }
+.join-form > .room-input { min-width:0; flex:1; text-transform:uppercase; letter-spacing:.08em; }
+.dialog-message { min-height:20px; font-size:12px; margin:12px 0 0; color:var(--muted-strong); }
+.room-invite { padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--surface-subtle); margin-top:11px; text-align:center; }
+.room-invite > span { color:var(--muted); font-size:10px; letter-spacing:1px; display:block; }
+.room-invite strong { font-size:31px; letter-spacing:.20em; display:block; margin:5px 0 10px; }
+.room-invite p, .dialog-foot { color:var(--muted); font-size:11px; line-height:1.6; }
+.dialog-foot { margin:17px 0 0; }
+@media(max-width:1050px) { .workspace { min-height: initial; } .game-stage { min-height:500px; } .game-navigation { padding-top:15px; } }
+@media(max-width:740px) { .workspace { padding-bottom:16px; } .game-stage { min-height:450px; } .multiplayer-bar { padding:12px 18px; } .wordle-board { width:min(100%,300px); } .game-card:hover,.game-navigation:hover { border-color:var(--border); } }
+@media(max-width:430px) { .multiplayer-bar { align-items:flex-start; flex-direction:column; } .online-dialog { padding:21px; }.room-invite strong { font-size:24px; }.spectrum-track { height:26px; } .spectrum-target { height:40px; }.spectrum-needle { height:36px; } }
+
+/* Keep the six-row word board within a standard-height laptop viewport. */
+@media (min-width: 1081px) and (max-height: 950px) {
+    .hero { padding-top: 18px; padding-bottom: 17px; }
+    .wordle-board { width: min(100%, 245px); gap: 4px; margin-bottom: 6px; }
+    .wordle-wrap { gap: 3px; }
+    .wordle-wrap .feedback-pill { margin-top: 10px; }
+    .wordle-form .form-row input, .wordle-form .form-row button { min-height: 42px; }
+    .wordle-wrap .wordle-legend { margin-top: 1px; }
+    .game-description { margin-bottom: 14px; }
+}
+@media (min-width: 1081px) and (max-height: 950px) {
+    .site-header { height: 68px; }
+    .hero { padding-top: 14px; padding-bottom: 13px; }
+    .game-card-header { padding-top: 13px; padding-bottom: 13px; }
+    .game-stage { padding-top: 16px; padding-bottom: 16px; }
+    .wordle-board { width: min(100%, 225px); }
+}
+@media (min-width: 1081px) and (max-height: 950px) { .hero { padding-bottom: 7px; } }
