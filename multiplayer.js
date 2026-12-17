@@ -1,8 +1,8 @@
-// Little Arcade online rooms. Uses Supabase anonymous auth and RPC-validated actions.
+// Little Arcade online rooms — used only by Name Them All.
+// Uses Supabase anonymous auth and server-side (RPC) rules; every answer is checked in the database.
 // No database access (or network request) is needed for ordinary offline play.
 (() => {
     "use strict";
-    const onlineGames = new Set(["ttt", "wordle", "wavelength"]);
     const bar = document.getElementById("multiplayer-bar");
     const summary = document.getElementById("room-summary");
     const dialog = document.getElementById("online-dialog");
@@ -10,24 +10,53 @@
     const roomInvite = document.getElementById("room-invite");
     const roomLeave = document.getElementById("room-leave");
     const roomOpen = document.getElementById("online-open");
+
+    // Name Them All screen
+    const ntaIntro = document.getElementById("nta-intro");
+    const ntaRoom = document.getElementById("nta-room");
+    const ntaRound = document.getElementById("nta-round");
+    const ntaTitle = document.getElementById("nta-title");
+    const ntaPrompt = document.getElementById("nta-prompt");
+    const ntaTimer = document.getElementById("nta-timer");
+    const ntaForm = document.getElementById("nta-form");
+    const ntaInput = document.getElementById("nta-input");
+    const ntaSubmit = document.getElementById("nta-submit");
+    const ntaStatus = document.getElementById("nta-status");
+    const ntaCount = document.getElementById("nta-count");
+    const ntaFound = document.getElementById("nta-found");
+    const ntaPlayers = document.getElementById("nta-players");
+    const ntaStart = document.getElementById("nta-start");
+
+    const POLL_MS = 4000;          // safety net in case Realtime is not enabled for the table
     let client = null;
     let session = null;
-    let room = null;
+    let room = null;               // latest snapshot from the server
     let channel = null;
-    let loading = false;
-    let generation = 0;
-    let renderCount = 0;
+    let loading = false;           // true while creating / joining a room
+    let generation = 0;            // bumped whenever the room changes, so stale replies are ignored
     let priorFocus = null;
+    let deadline = 0;              // performance.now() value at which the round ends
+    let timerId = null;
+    let closing = false;
+    let refreshing = false;
+    let refreshAgain = false;
+    let lastKey = "";              // identifies the round currently drawn on screen
     const config = window.LITTLE_ARCADE_SUPABASE || {};
     const configured = /^https:\/\/[a-z0-9.-]+\.supabase\.co\/?$/i.test(config.url || "") && !!config.publishableKey;
 
     function showMessage(text) { message.textContent = text; }
+    function setStatus(text, tone) {
+        ntaStatus.textContent = text;
+        if (tone) ntaStatus.dataset.tone = tone; else delete ntaStatus.dataset.tone;
+    }
+
+    // DIALOG -----------------------------------------------------------------
     function openDialog() {
         priorFocus = document.activeElement;
         dialog.hidden = false;
         document.body.style.overflow = "hidden";
         document.getElementById("player-name").focus();
-        showMessage(configured ? "" : "Online rooms aren't connected yet. Configure Supabase first; solo play works now.");
+        showMessage(configured ? "" : "Online rooms aren't connected yet. Configure Supabase first; solo games work now.");
         roomInvite.hidden = !room;
     }
     function closeDialog() {
@@ -51,6 +80,7 @@
     });
     try { document.getElementById("player-name").value = localStorage.getItem("la-player-name") || ""; } catch (_) { /* privacy mode */ }
 
+    // SUPABASE ---------------------------------------------------------------
     async function initClient() {
         if (!configured) throw new Error("Add your Supabase URL and public key to supabase-config.js, then run supabase.sql in Supabase.");
         if (!client) {
@@ -76,15 +106,16 @@
         return value;
     }
     async function rpc(fn, args) {
-        const {data,error} = await client.rpc(fn,args);
+        const {data, error} = await client.rpc(fn, args);
         if (error) throw error;
         return data;
     }
     function reportError(err) {
-        const msg = typeof err?.message === "string" ? err.message : "Something went wrong. Try again.";
+        const msg = typeof err?.message === "string" && err.message ? err.message : "Something went wrong. Try again.";
         showMessage(msg);
-        if (room) summary.textContent = "Online: " + msg;
+        if (room) setStatus(msg, "bad");
     }
+
     async function begin(action) {
         if (loading) return;
         loading = true;
@@ -97,16 +128,15 @@
             if (room) await leaveRoom(false);
             let id;
             if (action === "create") {
-                if (!onlineGames.has(selectedGame)) throw new Error("Open Tic-Tac-Toe, Wordle-style or Wavelength-style to create a room.");
-                id = await rpc("create_arcade_room", {p_game:selectedGame,p_name:name});
+                id = await rpc("create_arcade_room", {p_name: name});
             } else {
                 const code = document.getElementById("join-code").value.trim().toUpperCase();
                 if (!/^[A-F0-9]{8}$/.test(code)) throw new Error("Enter the eight-character room code.");
-                id = await rpc("join_arcade_room", {p_code:code,p_name:name});
+                id = await rpc("join_arcade_room", {p_code: code, p_name: name});
             }
             await connectRoom(id);
-            document.querySelector(`.game-nav-item[data-game="${room.game}"]`)?.click();
-            showMessage(room.status === "waiting" ? "Room created. Share the code and wait for your friend." : "You're both connected. Have fun!");
+            document.querySelector('.game-nav-item[data-game="nta"]')?.click();
+            showMessage(room.state.players.length < 2 ? "Room created. Share the code and wait for your friends." : "You're in. Have fun!");
         } catch (err) { reportError(err); }
         finally {
             loading = false;
@@ -120,148 +150,241 @@
 
     async function connectRoom(id) {
         const callGen = ++generation;
-        room = await rpc("arcade_snapshot", {p_room:id});
+        const snap = await rpc("arcade_snapshot", {p_room: id});
         if (generation !== callGen) return;
+        applySnapshot(snap);
         if (channel) { await client.removeChannel(channel); channel = null; }
+        if (generation !== callGen) return;
         channel = client.channel("arcade-room-" + id)
-            .on("postgres_changes", {event:"UPDATE",schema:"public",table:"arcade_rooms",filter:"id=eq."+id}, () => { refreshRoom(); })
+            .on("postgres_changes", {event: "UPDATE", schema: "public", table: "arcade_rooms", filter: "id=eq." + id}, () => { refreshRoom(); })
             .subscribe(status => {
                 if (status === "SUBSCRIBED") refreshRoom();
                 if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-                    summary.textContent = "Connection interrupted. Check your internet and retry.";
+                    summary.textContent = "Live connection interrupted. Updating every few seconds instead.";
                 }
             });
-        updateRoomUI();
     }
+    // Fetch the newest room state. Calls are queued so replies always arrive in order.
     async function refreshRoom() {
         if (!room || !client) return;
+        if (refreshing) { refreshAgain = true; return; }
+        refreshing = true;
         const id = room.id, callGen = generation;
         try {
-            const snap = await rpc("arcade_snapshot", {p_room:id});
-            if (callGen !== generation || room?.id !== id) return;
-            room = snap;
-            updateRoomUI();
+            const snap = await rpc("arcade_snapshot", {p_room: id});
+            if (callGen === generation && room?.id === id) applySnapshot(snap);
         } catch (err) { if (callGen === generation) reportError(err); }
+        finally {
+            refreshing = false;
+            if (refreshAgain) { refreshAgain = false; refreshRoom(); }
+        }
     }
+    setInterval(() => { if (room && !document.hidden) refreshRoom(); }, POLL_MS);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshRoom(); });
+
     async function leaveRoom(showNote = true) {
         generation++;
-        const previous = room;
         room = null;
+        lastKey = "";
         if (channel && client) { const previousChannel = channel; channel = null; await client.removeChannel(previousChannel); }
-        if (previous) {
-            restartFunctions[previous.game]();
-        }
+        stopTimer();
         roomInvite.hidden = true;
         updateRoomUI();
-        if (showNote) summary.textContent = "Disconnected. The room stays available for its existing players.";
+        if (showNote) summary.textContent = "Disconnected. The room stays available; rejoin any time with its code.";
     }
     roomLeave.addEventListener("click", () => leaveRoom());
     document.getElementById("copy-room").addEventListener("click", async () => {
         if (!room) return;
         const url = new URL(window.location.href);
-        url.hash = "room="+room.code;
+        url.hash = "room=" + room.code;
         const text = "Join my Little Arcade room (" + room.code + "): " + url.href;
         try { await navigator.clipboard.writeText(text); showMessage("Invite copied!"); }
-        catch (_) { showMessage("Copy the room code above and send it to your friend."); }
+        catch (_) { showMessage("Copy the room code above and send it to your friends."); }
     });
 
-    async function takeAction(action, value = null) {
-        if (!room || loading) return;
-        const id=room.id, callGen=generation;
-        loading=true;
+    // GAME ACTIONS -----------------------------------------------------------
+    async function startRound() {
+        if (!room) return;
+        const id = room.id, callGen = generation;
+        ntaStart.disabled = true;
         try {
-            await rpc("arcade_action", {p_room:id,p_action:action,p_value:value === null ? null : String(value)});
-            if (callGen===generation) await refreshRoom();
-        } catch(err) { if (callGen===generation) reportError(err); }
-        finally { loading=false; }
+            await rpc("arcade_start", {p_room: id});
+            if (callGen === generation) await refreshRoom();
+        } catch (err) { if (callGen === generation) reportError(err); }
+        finally { if (callGen === generation && room) ntaStart.disabled = room.state.players.length < 2; }
+    }
+    ntaStart.addEventListener("click", startRound);
+
+    // Answers are never blocked by a previous answer still travelling: each one is its own request.
+    async function submitAnswer(text) {
+        if (!room || !client) return;
+        const id = room.id, callGen = generation;
+        try {
+            const res = await rpc("arcade_submit", {p_room: id, p_text: text});
+            if (callGen !== generation) return;
+            if (res.result === "correct") setStatus("✓ " + res.label + "  +1 point", "good");
+            else if (res.result === "duplicate") setStatus(res.label + " was already named" + (res.mine ? " by you." : " by " + res.by + "."), "bad");
+            else if (res.result === "late") setStatus("Time's up!", "bad");
+            else if (res.result === "invalid") setStatus("Type a word or two, then press Enter.", "bad");
+            else setStatus("“" + text + "” isn't on the list. Try another!", "bad");
+            refreshRoom();
+        } catch (err) { if (callGen === generation) reportError(err); }
+    }
+    ntaForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const text = ntaInput.value.trim();
+        if (!room || ntaInput.disabled || !text) return;
+        ntaInput.value = "";
+        ntaInput.focus();
+        submitAnswer(text);
+    });
+
+    // SNAPSHOTS & RENDERING ----------------------------------------------------
+    function applySnapshot(snap) {
+        room = snap;
+        deadline = performance.now() + (snap.ms_left || 0);
+        updateRoomUI();
     }
 
     function updateRoomUI() {
-        const available = onlineGames.has(selectedGame);
-        bar.hidden = !available && !room;
+        const onNta = typeof selectedGame === "string" && selectedGame === "nta";
+        bar.hidden = !onNta && !room;
         roomLeave.hidden = !room;
-        roomOpen.textContent = room ? "Room " + room.code : "Play with friends ↗";
-        if (!room) { summary.textContent = available ? "Play solo or invite a friend." : ""; return; }
-        document.getElementById("current-room-code").textContent = room.code;
-        roomInvite.hidden = false;
-        if (room.game !== selectedGame) {
-            summary.textContent = "Room " + room.code + " is active in " + gameDetails[room.game].title + ".";
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        roomOpen.replaceChildren(document.createTextNode((room ? "Room " + room.code : "Play with friends") + " "), arrow);
+
+        ntaIntro.hidden = !!room;
+        ntaRoom.hidden = !room;
+        if (!room) {
+            summary.textContent = onNta ? "Create a room or join your friends." : "";
             return;
         }
-        const players = room.host_name + (room.guest_name ? " · " + room.guest_name : " · waiting for a friend");
-        summary.textContent = "Online room " + room.code + " · " + players;
-        if (room.game === "ttt") renderOnlineTtt();
-        if (room.game === "wordle") renderOnlineWordle();
-        if (room.game === "wavelength") renderOnlineWavelength();
-    }
-    function renderOnlineTtt() {
-        const s=room.state;
-        tttBoard = [...s.board];
-        tttTurn = s.turn;
-        tttFinished = !!s.winner;
-        const lines = tttWinningLines.find(line => line.every(i => s.board[i] !== "" && s.board[i] === s.board[line[0]]));
-        tttCells.forEach((cell,i) => {
-            cell.textContent = s.board[i];
-            cell.disabled = room.status !== "active" || !!s.board[i] || !!s.winner || (s.turn === "X") !== room.is_host;
-            cell.classList.toggle("player-o", s.board[i] === "O");
-            cell.classList.toggle("winning-cell", !!lines?.includes(i));
-            cell.setAttribute("aria-label", `Row ${Math.floor(i/3)+1}, column ${i%3+1}: ${s.board[i] || "empty"}`);
-        });
-        tttStatus.textContent = room.status === "waiting" ? "Waiting for Player O to join…" : s.winner === "draw" ? "It's a draw!" : s.winner ? "Player " + s.winner + " wins!" : (s.turn === "X" ? room.is_host : !room.is_host) ? "Your turn (" + s.turn + ")" : "Waiting for your opponent (" + s.turn + ")";
-    }
-    function renderOnlineWordle() {
-        const s=room.state;
-        const mine = room.is_host ? s.host_guesses : s.guest_guesses;
-        const theirs = room.is_host ? s.guest_guesses : s.host_guesses;
-        const hints={G:"correct",Y:"present",X:"absent"};
-        const converted = mine.map(item => ({word:item.word,hints:item.hints.map(h=>hints[h])}));
-        renderWordBoard(converted);
-        const finished = !!s.winner || mine.length === 6;
-        wordleInput.disabled = finished || room.status !== "active";
-        wordleSubmit.disabled = wordleInput.disabled;
-        wordleInput.value = "";
-        if (room.status === "waiting") wordleStatus.textContent = "Waiting for a friend to join your word race.";
-        else if (s.winner === "draw") wordleStatus.textContent = "Both ran out of guesses. Word: " + s.answer;
-        else if (s.winner) wordleStatus.textContent = (s.winner === (room.is_host ? "host":"guest") ? "You won the race!" : "Your friend won!") + " Word: " + s.answer;
-        else if (finished) wordleStatus.textContent = "No guesses left. Your friend's still playing.";
-        else wordleStatus.textContent = "Your guess " + (mine.length+1) + "/6 · Rival has guessed " + theirs.length + " times";
-    }
-    function renderOnlineWavelength() {
-        const s = room.state;
-        const host = room.is_host;
-        const phase = s.phase;
-        document.getElementById("wl-left").textContent = s.pair[0];
-        document.getElementById("wl-right").textContent = s.pair[1];
-        document.getElementById("wl-role").textContent = host ? "YOU ARE THE CLUE GIVER" : "YOU ARE THE GUESSER";
-        document.getElementById("wl-clue-wrap").hidden = !host || phase !== "clue" || room.status !== "active";
-        document.getElementById("wl-guess-wrap").hidden = (host && phase === "clue") || (!host && phase === "clue") || room.status !== "active";
-        document.getElementById("wl-clue-display").textContent = s.clue ? '“' + s.clue + '”' : "";
-        document.getElementById("wl-instruction").textContent = host ? "Give a clue about the secret target. Your friend will try to locate it." : "Try to position the slider using the clue your friend gives you.";
-        const target = phase === "result" ? s.target : (host && phase === "clue" ? room.target_for_host : null);
-        setWavelengthTarget(target ?? 50, target !== null && target !== undefined);
-        wlSlider.disabled = host || phase !== "guess";
-        document.getElementById("wl-guess-button").disabled = wlSlider.disabled;
-        if (phase === "result") {
-            wlSlider.value = s.guess;
-            setWavelengthGuess(s.guess);
-            document.getElementById("wl-score").textContent = "Target " + s.target + " · Guess " + s.guess + " · " + s.score + " / 4 points";
-            wlStatus.textContent = "Round complete. Host can press Restart for another round.";
-        } else {
-            document.getElementById("wl-score").textContent = "";
-            wlStatus.textContent = room.status === "waiting" ? "Waiting for the other player to join." : phase === "clue" ? (host ? "Write a clue to start the round." : "Your friend is preparing a clue.") : (host ? "Your friend is making a guess." : "Pick a position and lock it in.");
-        }
-        if (phase !== "result") setWavelengthGuess(Number(wlSlider.value));
-        if (host && phase === "guess") document.getElementById("wl-guess-wrap").hidden = false;
+        document.getElementById("current-room-code").textContent = room.code;
+        roomInvite.hidden = false;
+        const count = room.state.players.length;
+        summary.textContent = !onNta
+            ? "Room " + room.code + " is active in Name Them All."
+            : "Room " + room.code + " · " + count + (count === 1 ? " player" : " players");
+        renderNta();
     }
 
+    function formatTime(ms) {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
+    }
+    function stopTimer() { if (timerId !== null) { clearInterval(timerId); timerId = null; } }
+    function tick() {
+        if (!room || room.state.phase !== "playing") { stopTimer(); return; }
+        const left = deadline - performance.now();
+        ntaTimer.textContent = formatTime(left);
+        ntaTimer.classList.toggle("is-low", left <= 10000);
+        if (left <= 0) {
+            ntaInput.disabled = true;
+            ntaSubmit.disabled = true;
+            // Ask the server to close the round; try again shortly if it has not yet.
+            if (!closing) { closing = true; refreshRoom().finally(() => setTimeout(() => { closing = false; }, 1200)); }
+        }
+    }
+
+    function listItem(className, main, small) {
+        const li = document.createElement("li");
+        if (className) li.className = className;
+        const a = document.createElement("span");
+        a.textContent = main;
+        li.append(a);
+        if (small) { const b = document.createElement("small"); b.textContent = small; li.append(b); }
+        return li;
+    }
+
+    function renderNta() {
+        const s = room.state;
+        const me = room.me;
+        const nameOf = id => (s.players.find(p => p.id === id) || {}).name || "Someone";
+        const playing = s.phase === "playing";
+        const finished = s.phase === "finished";
+        const lobby = s.phase === "lobby";
+
+        // Header and countdown
+        ntaRound.textContent = lobby ? "LOBBY" : "ROUND " + s.round + (finished ? " · FINISHED" : "");
+        ntaTitle.textContent = s.topic ? s.topic.title : "Waiting to start";
+        ntaPrompt.textContent = s.topic ? s.topic.prompt : "The host chooses when to begin. Each round has a new topic.";
+        if (playing) {
+            const left = deadline - performance.now();
+            ntaTimer.textContent = formatTime(left);
+            ntaTimer.classList.toggle("is-low", left <= 10000);
+            if (timerId === null) timerId = setInterval(tick, 250);
+        } else {
+            stopTimer();
+            ntaTimer.textContent = finished ? "0:00" : "—";
+            ntaTimer.classList.remove("is-low");
+        }
+
+        // Answer box
+        const wasDisabled = ntaInput.disabled;
+        const canType = playing && (deadline - performance.now()) > 0;
+        ntaInput.disabled = !canType;
+        ntaSubmit.disabled = !canType;
+        const key = s.round + ":" + (s.topic ? s.topic.id : "");
+        if (key !== lastKey) {                      // a new round just began (or we just joined)
+            lastKey = key;
+            if (playing) { ntaInput.value = ""; ntaFound.scrollTop = 0; setStatus("Go! Type an answer and press Enter."); }
+        }
+        if (canType && wasDisabled && dialog.hidden) ntaInput.focus();
+
+        // Players, best first
+        const ranked = s.players.map((p, i) => ({p, i})).sort((a, b) => (b.p.round_score - a.p.round_score) || (b.p.score - a.p.score) || (a.i - b.i));
+        ntaPlayers.replaceChildren();
+        ranked.forEach(({p}, rank) => {
+            const li = document.createElement("li");
+            if (p.id === me) li.className = "me";
+            const name = document.createElement("span");
+            name.className = "nta-pname";
+            name.textContent = (rank + 1) + ". " + p.name + (p.id === room.host_id ? " (host)" : "") + (p.id === me ? " (you)" : "");
+            const pts = document.createElement("span");
+            pts.className = "nta-pscore";
+            const strong = document.createElement("strong");
+            strong.textContent = String(s.round === 0 ? p.score : p.round_score);
+            const total = document.createElement("small");
+            total.textContent = s.round === 0 ? "points" : "total " + p.score;
+            pts.append(strong, total);
+            li.append(name, pts);
+            ntaPlayers.append(li);
+        });
+
+        // Answers found (and, once the round is over, the ones nobody found)
+        ntaCount.textContent = s.found.length + " / " + s.total;
+        ntaFound.replaceChildren();
+        [...s.found].reverse().forEach(f => ntaFound.append(listItem(f.by === me ? "mine" : "", f.label, nameOf(f.by))));
+        if (finished && Array.isArray(s.missed)) s.missed.forEach(label => ntaFound.append(listItem("missed", label, "not found")));
+
+        // Status line and start button
+        const isHost = room.is_host;
+        const enough = s.players.length >= 2;
+        ntaStart.hidden = !(isHost && !playing);
+        ntaStart.textContent = lobby ? "Start round" : "Next round";
+        if (!ntaStart.hidden) ntaStart.disabled = !enough;
+        if (lobby) {
+            setStatus(isHost ? (enough ? "Everyone in? Press Start round." : "Waiting for friends. Share code " + room.code + ".") : "Waiting for " + nameOf(room.host_id) + " to start.");
+        } else if (finished) {
+            const best = Math.max(...s.players.map(p => p.round_score));
+            const winners = s.players.filter(p => p.round_score === best).map(p => p.name);
+            const everything = s.found.length === s.total;
+            const head = best === 0 ? "Nobody scored this round." : winners.length === 1 ? winners[0] + " wins the round with " + best + (best === 1 ? " answer!" : " answers!") : "Tie between " + winners.join(" & ") + " with " + best + " each!";
+            setStatus((everything ? "Every answer found! " : "Time's up! ") + head + (isHost ? "" : " Waiting for the host's next round."), "info");
+        }
+    }
+
+    // PUBLIC API (used by script.js) ----------------------------------------------
     function onGameChange() { updateRoomUI(); }
-    function isActiveFor(game) { return !!room && room.game === game; }
-    function moveTtt(pos) { if (isActiveFor("ttt")) takeAction("ttt_move",pos); }
-    function guessWord(word) { if (isActiveFor("wordle")) takeAction("word_guess",word); }
-    function sendClue(clue) { if (isActiveFor("wavelength")) takeAction("wl_clue",clue); }
-    function sendWavelengthGuess(pos) { if (isActiveFor("wavelength")) takeAction("wl_guess",pos); }
-    function restart() { if (room) { if (!room.is_host) { summary.textContent="Only the room creator can restart an online round."; return; } takeAction("restart"); } }
-    window.arcadeOnline = {onGameChange,isActiveFor,moveTtt,guessWord,sendClue,sendWavelengthGuess,restart};
+    function isActiveFor(game) { return !!room && game === "nta"; }
+    function restart() {
+        if (!room) return;
+        if (!room.is_host) { setStatus("Only the room creator can start a round.", "bad"); return; }
+        startRound();
+    }
+    window.arcadeOnline = {onGameChange, isActiveFor, restart, openDialog};
     onGameChange();
     const match = window.location.hash.match(/^#room=([A-Fa-f0-9]{8})$/);
     if (match) { document.getElementById("join-code").value = match[1].toUpperCase(); openDialog(); }

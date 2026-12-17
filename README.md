@@ -1,34 +1,42 @@
 # Little Arcade
 
-A clean, responsive mini-game site built with HTML, CSS, and vanilla JavaScript. Play eight games locally, or connect a free Supabase project to challenge a friend in a private online room.
+A clean, responsive mini-game site built with HTML, CSS, and vanilla JavaScript. Seven games are solo or local and work completely offline. One game, **Name Them All**, is played online with friends in a private room (it needs a free Supabase project).
 
 ## Games
 
-| Game | Offline | Online room |
+| # | Game | How it is played |
 | --- | --- | --- |
-| Tic-Tac-Toe | Two players on one screen | Two players take turns |
-| Rock Paper Scissors | Against the computer | — |
-| Number Guess | Guess 1–100 | — |
-| Memory Match | Match 6 pairs | — |
-| Reaction Test | Reaction speed in milliseconds | — |
-| Quick Math | 10 arithmetic questions | — |
-| Wordle-style | 5-letter word, 6 guesses | Two players race on the same hidden word |
-| Wavelength-style | Pass-and-play clue + slider | Host gives the clue; guest guesses |
+| 01 | Tic-Tac-Toe | Two players on one screen |
+| 02 | Rock Paper Scissors | Against the computer |
+| 03 | Number Guess | Guess 1–100 |
+| 04 | Memory Match | Match 6 pairs |
+| 05 | Reaction Test | Reaction speed in milliseconds |
+| 06 | Quick Math | 10 arithmetic questions |
+| 07 | Wordle-style | 5-letter word, 6 guesses (solo) |
+| 08 | **Name Them All** | **Online, 2–8 players** |
 
-The new word and spectrum games are original lightweight adaptations of familiar game mechanics, not official versions or affiliated with those commercial games. The word game now draws from **882 common five-letter answers**, using the same list for offline and online rounds. It accepts **any five-letter A–Z input**, rather than checking a full dictionary. The spectrum game uses its own prompts and 0–4 points scoring system.
+### Name Them All
+
+Everyone in a room sees the same topic ("Fruits", "Car brands", "Indian states and union territories"...). The host starts a round and each player has **60 seconds** to type as many answers as they can. Each answer can be claimed **once**: the first player to type it gets the point, and anyone else who types it sees who got there first. When time runs out (or every answer has been found) the winner is announced and the answers nobody found are revealed. The host then starts the next round with a new topic. Scores add up across rounds.
+
+- 2 to 8 players per room; the host needs at least one friend before starting.
+- Capital letters, spaces, punctuation, accents and simple plurals do not matter (`strawberries` = `Strawberry`), and common alternative names are accepted (`Aubergine` = `Eggplant`, `Orissa` = `Odisha`).
+- The answer lists live only in the database. The browser never receives them, so they cannot be read from the page source. Every answer and the 60-second clock are checked on the server.
+- 13 topics are included (fruits, animals, European and Asian countries, vegetables, sports, colors, car brands, body parts, musical instruments, kitchen items, programming languages, Indian states). Each round uses a topic that has not been used yet in that room.
+- An original game inspired by "name them all" style games; not affiliated with Roblox.
 
 ## Run offline
 
-Open `index.html` in Chrome, Edge, or Firefox. It loads entirely offline for solo/local games. No build tools are needed. The optional online mode needs internet, a configured Supabase project, and two different signed-in browser sessions.
+Open `index.html` in Chrome, Edge, or Firefox. No build tools are needed. All games except Name Them All work this way.
 
-## Connect Supabase multiplayer
+## Set up Name Them All (Supabase) and deploy (Vercel)
 
-**You must do these steps before online multiplayer works.** The ZIP contains no user-specific database credentials and cannot create a Supabase project for you.
+You must do these steps before online rooms work. The ZIP contains no database credentials.
 
-1. Create a Supabase project at <https://supabase.com/dashboard>. Choose a strong database password. Wait for the project to be ready.
-2. In Supabase **Authentication → Providers → Anonymous** (label may vary), enable **Anonymous sign-ins**. The JavaScript client will create a temporary account automatically when a user creates or joins a room.
-3. Open **SQL Editor**, paste the **entire** [`supabase.sql`](supabase.sql) file, make sure no partial text is selected, and click **Run**. The full functions must include their closing `end;` and dollar-quote terminators (`$word_feedback$;`, `$$;`, etc.). This can be rerun if a previous attempt stopped with a syntax error. This creates room and secret tables, read-only row-level security policies, server-side move-validation RPC functions, and a Realtime publication entry.
-4. In **Project Settings → API Keys**, copy the project's **publishable key** (or legacy anon/public key) and Project URL. Edit only `supabase-config.js`:
+1. **Create a Supabase project** at <https://supabase.com/dashboard> and wait until it is ready.
+2. **Turn on anonymous sign-ins:** *Authentication → Sign In / Providers → Anonymous sign-ins → enable*. (The label may vary slightly.) Players are signed in automatically and never need an account.
+3. **Run the SQL:** open *SQL Editor → New query*, paste the **entire** [`supabase.sql`](supabase.sql) file and press **Run**. The editor may warn about "destructive operations"; that is the `DROP` lines that remove the old Tic-Tac-Toe / Wordle / Wavelength room tables. Confirm and run. The last line of the file shows `topics_installed = 13` when everything worked. The file can be re-run at any time (it rebuilds everything and deletes any open rooms).
+4. **Copy your keys:** *Project Settings → API Keys* (or *API*). Copy the **Project URL** and the **publishable key** (a legacy `anon public` key also works). Put them in `supabase-config.js`:
 
    ```js
    window.LITTLE_ARCADE_SUPABASE = {
@@ -37,70 +45,57 @@ Open `index.html` in Chrome, Edge, or Firefox. It loads entirely offline for sol
    };
    ```
 
-5. **Never put a service-role/secret key, database password, or user token into browser files.** The public key is intended for frontend use only when your database uses proper row-level security policies.
-6. Deploy the complete folder to Vercel, replacing the files in your existing project. The website is static; `index.html` must be served at the root. You may alternatively upload the files to GitHub and let Vercel deploy them.
-7. Test in **two separate browsers or different devices**. Open Tic-Tac-Toe, Wordle-style, or Wavelength-style. Player A selects **Play with friends → Create room**. Player B uses **Play with friends → Join room** with the 8-character code. The button **Copy invite** also shares a direct `#room=` link.
+   The publishable/anon key is meant to be public. **Never** put the `service_role` / secret key or your database password in any file of this site.
+5. **Deploy to Vercel:** push the folder to GitHub (or drag it into a new Vercel project). Framework preset: **Other**; no build command and no output directory are needed, because `index.html` is served from the root. There are no environment variables to set. Redeploy after editing `supabase-config.js`.
+6. **Test with two devices** (or two different browsers; a normal window and a private window also work). Open Name Them All → **Play with friends → Create room**. On the second device use **Join room** with the 8-character code, or open the **Copy invite** link. Then press **Start round**.
 
-### How the online games work
+### How online rooms work (technical)
 
-- Only room members may read a room. No client may directly update the room table.
-- User moves go to server-side PostgreSQL functions (`arcade_action`) that validate room membership, turns, and game rules.
-- Wordle secret words and Wavelength targets are stored in a separate table with no client read permission. The target is shown to the Wavelength clue giver only, and appears in the public state only after a guess.
-- Supabase Realtime **Postgres Changes** updates both browsers when a room changes. For a small hobby app this is easy to maintain; for production scale, evaluate Broadcast and rate limiting.
-- Host is X in Tic-Tac-Toe and clue giver in Wavelength. Guest is O/guesser. Only host can restart the *online* round. In Wordle-style, each player has six private guess attempts and the first correct player wins.
-- Room membership is attached to the anonymous Supabase session. Clearing browser storage or using a different device creates a different session. A disconnected room remains until manually deleted/cleaned up; there is no automated expiration or kick system yet.
+- Browsers can only **read** rooms they belong to (row-level security). They cannot insert, update or delete anything directly, and they have no access to the `arcade_topics` table where the answers live.
+- Everything else goes through five database functions: `create_arcade_room`, `join_arcade_room`, `arcade_snapshot`, `arcade_start` and `arcade_submit`. They check membership, host rights, the clock and the answer.
+- Live updates use Supabase Realtime (*Postgres Changes*) on the `arcade_rooms` table; `supabase.sql` adds the table to the publication. As a safety net the page also refreshes every few seconds, so the game still works if Realtime is switched off.
+- Rooms that nobody has touched for two days are deleted automatically whenever someone creates a new room.
+- Leaving a room only disconnects you. You can rejoin with the same code from the same browser.
 
-### Security and deployment notes
+### Add your own topics
 
-The SQL uses Postgres RLS, restricts table writes, and validates game actions inside `SECURITY DEFINER` functions with membership checks. This is a solid **prototype**, not an audited production multiplayer service. Before public scaling add abuse protection (anonymous-auth rate limits/CAPTCHA), room cleanup, room reporting/moderation as appropriate, and monitor Supabase quotas. Avoid putting secrets in client-side JS, GitHub commits, or screenshots.
+In *SQL Editor* run an `INSERT` (do not re-run the whole file just for this). Each answer is a list: the first text is shown to players, the others are alternative spellings that are also accepted.
+
+```sql
+insert into public.arcade_topics (title, prompt, answers) values
+  ('Ice cream flavors', 'Name every ice cream flavor',
+   $topic$[["Vanilla"],["Chocolate"],["Strawberry"],["Mint chocolate chip","Mint choc chip"],["Pistachio"],["Mango"]]$topic$::jsonb);
+```
+
+A topic needs at least 5 answers. To remove one: `delete from public.arcade_topics where title = 'Ice cream flavors';`
+
+To change the round length (60 seconds), edit the two `60` values for `round_seconds` and `v_secs` in `supabase.sql` (`create_arcade_room` / `arcade_start`) and run the file again. The text "60 seconds" in `script.js` and `index.html` should then be changed too.
+
+### Security notes
+
+This is a solid hobby/prototype setup, not an audited production service. Before it gets very popular consider CAPTCHA or rate limits for anonymous sign-ins (Supabase *Authentication → Attack Protection*), and keep an eye on your Supabase usage quotas.
 
 ## Project structure
 
 ```
-index.html          Page structure and eight game sections
-style.css           Responsive layout, theme and components
-script.js           Eight local games and shared navigation
-multiplayer.js      Supabase room UI, subscriptions and multiplayer rendering
-supabase-config.js  Your public Supabase URL/key configuration
-supabase.sql        Full database setup (use if your first run failed)
-UPDATE_WORDS_ONLY.sql  Word-pool update for an existing working database
-wordle-answers.txt   882 five-letter answers (identical in JS and SQL)
-favicon.svg         Simple four-dot Little Arcade mark
-README.md           These instructions
-TEST_CHECKLIST.md   Testing and deployment checks
+index.html            Page structure and the eight game sections
+style.css             Responsive layout, theme and components
+script.js             The seven solo/local games and shared navigation
+multiplayer.js        Name Them All: rooms, live updates, timer, scoreboard
+supabase-config.js    Your public Supabase URL and key
+supabase.sql          Complete database setup, functions and the 13 topics
+wordle-answers.txt    The 882 five-letter answers used by the Wordle-style game
+favicon.svg           Little Arcade mark
+preview-*.png         Screenshots
+TEST_CHECKLIST.md     What was tested, and what still needs a live check
 ```
 
 ## Editing and debugging
 
-- Use **F12 → Console** to find JavaScript exceptions.
-- Edit game rules and restart functions in `script.js`; keep `gameDetails` instructions aligned with any changes.
-- The public room state and allowed actions are managed in `supabase.sql`; changes to online rules may require editing both SQL and `multiplayer.js`.
-- Adjust CSS variables near the top of `style.css` for color themes, then check layouts at 375px and 1440px.
-- The dark/light preference uses localStorage where available.
-
-## Testing status
-
-Local/browser tests are documented in `TEST_CHECKLIST.md`. **Live Supabase two-device testing has not been performed**, because no Supabase project credentials were provided. You should perform the two-browser tests after configuration before announcing the multiplayer feature as live.
-
-## Planned improvements
-
-Optional future ideas: daily word puzzle, opt-in room leaderboards, one-click rematches, player avatars, spectator mode, and a Wavelength party mode for 4–8 players.
-
-## SQL error: unterminated dollar-quoted string
-
-If Supabase reports a syntax error near `arcade_word_feedback`, it usually means the pasted selection ended before the function's final `end;` and `$word_feedback$;`. The supplied `supabase.sql` includes both. Open a **new SQL Editor tab**, paste the **whole file**, remove any selection, and run it as one script. Do not paste the error message or `-- source: dashboard` lines inside a function.
-
-To verify the larger dictionary after SQL succeeds, run this in a **separate SQL Editor query**:
-
-```sql
-select cardinality(public.arcade_words()) as available_wordle_answers;
-```
-
-For an existing **working** installation, run `UPDATE_WORDS_ONLY.sql` instead of the full setup to expand the online pool. `CREATE OR REPLACE FUNCTION public.arcade_words()` updates the pool for newly created/restarted online Wordle rounds. A room currently in progress keeps its existing secret until restarted. See also `wordle-answers.txt` for the offline/online shared list.
-
-### After updating the word list
-
-- Replace your deployed `script.js` with the updated file from the ZIP; offline Wordle uses this list.
-- Run `supabase.sql` if your first database setup failed, or `UPDATE_WORDS_ONLY.sql` if multiplayer was already working; online Wordle uses the SQL list.
-- Redeploy Vercel and hard-refresh the page (**Ctrl + Shift + R**). An existing online room retains its current secret word until the room is restarted.
-- 882 answers were checked for length, uniqueness, and identical ordering in JavaScript and SQL. SQL delimiters were structurally checked, but executing against your actual Supabase database remains unverified.
+- Press **F12 → Console** to see JavaScript errors.
+- Game rules and restart functions are in `script.js`; keep the `gameDetails` instructions aligned with any change.
+- Adjust the CSS variables at the top of `style.css` for colors, then check layouts at 375px and 1440px.
+- If "Create room" says *function ... not found* or *permission denied*, `supabase.sql` was not run completely: open a new SQL Editor tab, paste the whole file and run it again.
+- If it says *Anonymous sign-ins are disabled*, enable them (step 2).
+- If it says *Room not found*, check the 8-character code (letters A–F and digits 0–9 only).
+- Hard-refresh after deploying (**Ctrl + Shift + R**).

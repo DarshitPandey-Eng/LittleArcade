@@ -1,5 +1,5 @@
-// Little Arcade — six independent games built with plain JavaScript.
-// Each game's variables and restart function are kept together below.
+// Little Arcade — seven solo games built with plain JavaScript, plus one online game (Name Them All).
+// Each game's variables and restart function are kept together below; the online game lives in multiplayer.js.
 
 const gameDetails = {
     ttt: {
@@ -35,12 +35,12 @@ const gameDetails = {
     wordle: {
         title: "Wordle-style", category: "07 / WORD PLAY",
         instructions: "Guess a five-letter word in six tries. Green = right spot, yellow = elsewhere in the word, grey = not in the word. Repeated letters are handled carefully.",
-        tip: "Solo works offline. Invite a friend for a live race: same secret word, separate guesses. Inspired by word-guessing games, not affiliated with Wordle."
+        tip: "Works offline, no account needed. Inspired by word-guessing games, not affiliated with Wordle."
     },
-    wavelength: {
-        title: "Wavelength-style", category: "08 / READ THE ROOM",
-        instructions: "A clue giver sees a secret point between two concepts, then sends a clue. The guesser slides to where they think the point lies. Closer means more points.",
-        tip: "Locally, pass the device between players. Online rooms keep the target hidden from the guesser until the round ends. This is an original browser adaptation."
+    nta: {
+        title: "Name Them All", category: "08 / RACE YOUR FRIENDS",
+        instructions: "Everyone in the room sees the same topic. Type as many answers as you can in 60 seconds. Each answer can only be claimed once: the first player to type it gets the point.",
+        tip: "Needs an online room with 2 to 8 players. Capital letters, spacing and simple plurals don't matter. An original browser game inspired by \"name them all\" style games, not affiliated with Roblox."
     }
 };
 
@@ -119,7 +119,6 @@ let tttFinished = false;
 
 tttCells.forEach(function (cell, index) {
     cell.addEventListener("click", function () {
-        if (window.arcadeOnline?.isActiveFor("ttt")) { window.arcadeOnline.moveTtt(index); return; }
         if (tttFinished || tttBoard[index] !== "") return;
 
         tttBoard[index] = tttTurn;
@@ -496,7 +495,7 @@ const restartFunctions = {
     reaction: restartReaction,
     math: restartMath,
     wordle: restartWordle,
-    wavelength: restartWavelength
+    nta: restartNta
 };
 document.getElementById("restart-button").addEventListener("click", function () {
     if (window.arcadeOnline?.isActiveFor(selectedGame)) { window.arcadeOnline.restart(); return; }
@@ -659,10 +658,6 @@ function restartWordle() {
 }
 wordleForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    if (window.arcadeOnline?.isActiveFor("wordle")) {
-        window.arcadeOnline.guessWord(wordleInput.value.trim().toUpperCase());
-        return;
-    }
     if (wordDone) return;
     const guess = wordleInput.value.trim().toUpperCase();
     if (!/^[A-Z]{5}$/.test(guess)) {
@@ -685,84 +680,12 @@ wordleForm.addEventListener("submit", function (event) {
     if (wordDone) { wordleInput.disabled = true; wordleSubmit.disabled = true; }
 });
 
-// 08 — SPECTRUM CLUE GAME ---------------------------------------------------
-const WAVELENGTH_PAIRS = [
-    ["Cold", "Hot"], ["Boring", "Exciting"], ["Cheap", "Expensive"],
-    ["Quiet", "Loud"], ["Old-fashioned", "Modern"], ["Simple", "Complex"],
-    ["Safe", "Dangerous"], ["Ordinary", "Extraordinary"],
-    ["Small", "Huge"], ["Slow", "Fast"], ["Unhealthy", "Healthy"],
-    ["Unpopular", "Popular"], ["Serious", "Funny"], ["Useless", "Useful"]
-];
-const wlClueForm = document.getElementById("wl-clue-form");
-const wlClue = document.getElementById("wl-clue");
-const wlSlider = document.getElementById("wl-slider");
-const wlStatus = document.getElementById("wl-status");
-let wlPair = WAVELENGTH_PAIRS[0];
-let wlTargetNumber = 50;
-let wlStage = "clue";
-let wlPoints = 0;
-function wavelengthPoints(distance) {
-    return distance <= 5 ? 4 : distance <= 12 ? 3 : distance <= 22 ? 2 : distance <= 35 ? 1 : 0;
+// 08 — NAME THEM ALL (online) -----------------------------------------------
+// The game itself runs in multiplayer.js, because every answer is checked on the server.
+// Restart with no room open simply offers the "Play with friends" dialog.
+function restartNta() {
+    if (window.arcadeOnline) window.arcadeOnline.openDialog();
 }
-function setWavelengthTarget(position, reveal) {
-    const el = document.getElementById("wl-target");
-    el.style.left = position + "%";
-    el.hidden = !reveal;
-}
-function setWavelengthGuess(position) {
-    document.getElementById("wl-needle").style.left = position + "%";
-    document.getElementById("wl-value").textContent = position;
-}
-function setWavelengthStage(stage, details = {}) {
-    wlStage = stage;
-    document.getElementById("wl-role").textContent = stage === "clue" ? "CLUE GIVER" : stage === "guess" ? "GUESSER" : "ROUND COMPLETE";
-    document.getElementById("wl-clue-wrap").hidden = stage !== "clue";
-    document.getElementById("wl-guess-wrap").hidden = stage !== "guess" && stage !== "result";
-    document.getElementById("wl-instruction").textContent = stage === "clue" ? "Only the clue giver should see the target marker. Pass the screen after submitting a clue." : stage === "guess" ? "Move the slider to your best guess, then lock it in." : "Compare your guess with the secret target.";
-    document.getElementById("wl-clue-display").textContent = details.clue ? '“' + details.clue + '”' : "";
-    document.getElementById("wl-slider").disabled = stage !== "guess";
-    document.getElementById("wl-guess-button").disabled = stage !== "guess";
-    setWavelengthTarget(details.target ?? wlTargetNumber, stage === "clue" || stage === "result");
-    if (stage === "result") document.getElementById("wl-score").textContent = details.scoreText || "";
-}
-function restartWavelength() {
-    wlPair = WAVELENGTH_PAIRS[Math.floor(Math.random() * WAVELENGTH_PAIRS.length)];
-    wlTargetNumber = Math.floor(Math.random() * 101);
-    wlPoints = 0;
-    document.getElementById("wl-left").textContent = wlPair[0];
-    document.getElementById("wl-right").textContent = wlPair[1];
-    wlClue.value = "";
-    wlSlider.value = "50";
-    setWavelengthGuess(50);
-    wlStatus.textContent = "Clue giver: create a hint for the marked position.";
-    document.getElementById("wl-score").textContent = "";
-    setWavelengthStage("clue");
-}
-wlSlider.addEventListener("input", () => setWavelengthGuess(Number(wlSlider.value)));
-wlClueForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    const clue = wlClue.value.trim();
-    if (!clue) { wlStatus.textContent = "Enter a clue first."; return; }
-    if (window.arcadeOnline?.isActiveFor("wavelength")) {
-        window.arcadeOnline.sendClue(clue);
-        return;
-    }
-    if (wlStage !== "clue") return;
-    setWavelengthStage("guess", {clue});
-    wlStatus.textContent = "Guesser: choose a position, without looking at the target.";
-});
-document.getElementById("wl-guess-button").addEventListener("click", function () {
-    const guess = Number(wlSlider.value);
-    if (window.arcadeOnline?.isActiveFor("wavelength")) {
-        window.arcadeOnline.sendWavelengthGuess(guess);
-        return;
-    }
-    if (wlStage !== "guess") return;
-    wlPoints = wavelengthPoints(Math.abs(guess - wlTargetNumber));
-    setWavelengthStage("result", {clue: wlClue.value.trim(), target: wlTargetNumber, scoreText: "Target: " + wlTargetNumber + " · Your guess: " + guess + " · " + wlPoints + " / 4 points"});
-    wlStatus.textContent = "Round complete. Press Restart for a new spectrum.";
-});
 
-// The two new games initialize only after their constants and handlers are ready.
+// Initialize the word game once its constants and handlers are ready.
 restartWordle();
-restartWavelength();
