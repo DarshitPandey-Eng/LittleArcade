@@ -1,212 +1,480 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f5f5f7">
-    <meta name="description" content="Eight polished mini games built with HTML, CSS and JavaScript. Play for free, no downloads.">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <meta
+      name="description"
+      content="Eight polished mini games built with HTML, CSS and JavaScript. Play for free, no downloads."
+    />
     <title>Little Arcade — Eight games and online rooms</title>
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="dictionary.js" defer></script>
     <script src="script.js" defer></script>
     <script src="supabase-config.js" defer></script>
     <script src="multiplayer.js" defer></script>
-</head>
-<body>
+  </head>
+  <body>
     <div class="app-shell">
-        <header class="site-header">
-            <a href="#home" class="wordmark" aria-label="Little Arcade, home">
-                <span class="brand-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-                <span>little arcade<span class="brand-period">.</span></span>
-            </a>
-            <div class="header-actions">
-                <span class="header-caption">Built with HTML, CSS &amp; JavaScript</span>
-                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 13.1A8.5 8.5 0 0 1 10.9 3.3 8.5 8.5 0 1 0 20.7 13.1Z"/></svg>
-                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-                    <span id="theme-label">Dark mode</span>
-                </button>
-            </div>
-        </header>
+      <header class="site-header">
+        <a href="#home" class="wordmark" aria-label="Little Arcade, home">
+          <span class="brand-icon" aria-hidden="true"
+            ><span></span><span></span><span></span><span></span
+          ></span>
+          <span>little arcade<span class="brand-period">.</span></span>
+        </a>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="room-button"
+            id="picker"
+            aria-expanded="false"
+            aria-controls="collection"
+          >
+            Games ▾
+          </button>
+          <span class="header-caption">8 games · 2 online modes</span>
+          <button
+            id="theme-toggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              class="sun-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.7 13.1A8.5 8.5 0 0 1 10.9 3.3 8.5 8.5 0 1 0 20.7 13.1Z" />
+            </svg>
+            <svg
+              class="moon-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+              />
+            </svg>
+            <span id="theme-label">Dark mode</span>
+          </button>
+        </div>
+      </header>
 
-        <section id="home" class="hero" aria-labelledby="hero-heading">
-            <div class="hero-copy">
-                <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> YOUR EVERYDAY MINI ARCADE</p>
-                <h1 id="hero-heading">A little time to play.</h1>
-                <p>Eight games, one clean space. Play solo or challenge a friend online.</p>
-            </div>
-            <div class="hero-meta" aria-label="Eight games, solo and multiplayer">
-                <div><strong>08</strong><span>MINI GAMES</span></div>
-                <span class="hero-meta-separator" aria-hidden="true"></span>
-                <div><strong>∞</strong><span>REPLAYS</span></div>
-            </div>
-        </section>
+      <section id="home" class="hero" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span> YOUR EVERYDAY MINI ARCADE
+          </p>
+          <h1 id="hero-heading">A little time to play.</h1>
+          <p>Eight games, one clean space. Play solo or challenge a friend online.</p>
+        </div>
+        <div class="hero-meta" aria-label="Eight games, solo and multiplayer">
+          <div><strong>08</strong><span>MINI GAMES</span></div>
+          <span class="hero-meta-separator" aria-hidden="true"></span>
+          <div><strong>∞</strong><span>REPLAYS</span></div>
+        </div>
+      </section>
 
-        <div class="workspace">
-            <nav class="game-navigation" aria-label="Game selection">
-                <div class="navigation-top"><span class="section-kicker">THE COLLECTION</span><span class="navigation-count">01 — 08</span></div>
-                <p class="mobile-nav-hint">CHOOSE A GAME <span aria-hidden="true">→</span></p>
-                <div class="navigation-list">
-                    <button class="game-nav-item is-active" type="button" data-game="ttt" aria-pressed="true"><span class="nav-number">01</span><span class="nav-label"><strong>Tic-Tac-Toe</strong><small>Two player classic</small></span><span class="nav-chevron" aria-hidden="true">›</span></button>
-                    <button class="game-nav-item" type="button" data-game="rps" aria-pressed="false"><span class="nav-number">02</span><span class="nav-label"><strong>Rock Paper Scissors</strong><small>Beat the computer</small></span><span class="nav-chevron" aria-hidden="true">›</span></button>
-                    <button class="game-nav-item" type="button" data-game="guess" aria-pressed="false"><span class="nav-number">03</span><span class="nav-label"><strong>Number Guess</strong><small>Find the secret</small></span><span class="nav-chevron" aria-hidden="true">›</span></button>
-                    <button class="game-nav-item" type="button" data-game="memory" aria-pressed="false"><span class="nav-number">04</span><span class="nav-label"><strong>Memory Match</strong><small>Find all six pairs</small></span><span class="nav-chevron" aria-hidden="true">›</span></button>
-                    <button class="game-nav-item" type="button" data-game="reaction" aria-pressed="false"><span class="nav-number">05</span><span class="nav-label"><strong>Reaction Test</strong><small>How fast are you?</small></span><span class="nav-chevron" aria-hidden="true">›</span></button>
-                    <button class="game-nav-item" type="button" data-game="math" aria-pressed="false"><span class="nav-number">06</span><span class="nav-label"><strong>Quick Math</strong><small>Ten short questions</small></span><span class="nav-chevron" aria-hidden="true">›</span></button>
-                     <button class="game-nav-item" type="button" data-game="wordle" aria-pressed="false"><span class="nav-number">07</span><span class="nav-label"><strong>Wordle-style</strong><small>Guess the five-letter word</small></span><span class="nav-chevron" aria-hidden="true">›</span></button>
-                     <button class="game-nav-item" type="button" data-game="nta" aria-pressed="false"><span class="nav-number">08</span><span class="nav-label"><strong>Name Them All</strong><small>Race friends online</small></span><span class="nav-chevron" aria-hidden="true">›</span></button>
+      <div class="workspace">
+        <nav id="collection" class="game-navigation" aria-label="Game selection">
+          <div class="navigation-top">
+            <span class="section-kicker">THE COLLECTION</span><span class="navigation-count">01 — 08</span>
+          </div>
+          <p class="mobile-nav-hint">CHOOSE A GAME <span aria-hidden="true">→</span></p>
+          <div class="navigation-list">
+            <button class="game-nav-item is-active" type="button" data-game="ttt" aria-pressed="true">
+              <span class="nav-number">01</span
+              ><span class="nav-label"><strong>Tic-Tac-Toe</strong><small>Two player classic</small></span
+              ><span class="nav-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="game-nav-item" type="button" data-game="rps" aria-pressed="false">
+              <span class="nav-number">02</span
+              ><span class="nav-label"
+                ><strong>Rock Paper Scissors</strong><small>Beat the computer</small></span
+              ><span class="nav-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="game-nav-item" type="button" data-game="guess" aria-pressed="false">
+              <span class="nav-number">03</span
+              ><span class="nav-label"><strong>Number Guess</strong><small>Find the secret</small></span
+              ><span class="nav-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="game-nav-item" type="button" data-game="memory" aria-pressed="false">
+              <span class="nav-number">04</span
+              ><span class="nav-label"><strong>Memory Match</strong><small>Find all six pairs</small></span
+              ><span class="nav-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="game-nav-item" type="button" data-game="reaction" aria-pressed="false">
+              <span class="nav-number">05</span
+              ><span class="nav-label"><strong>Reaction Test</strong><small>How fast are you?</small></span
+              ><span class="nav-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="game-nav-item" type="button" data-game="math" aria-pressed="false">
+              <span class="nav-number">06</span
+              ><span class="nav-label"><strong>Quick Math</strong><small>Ten short questions</small></span
+              ><span class="nav-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="game-nav-item" type="button" data-game="wordle" aria-pressed="false">
+              <span class="nav-number">07</span
+              ><span class="nav-label"><strong>Wordle</strong><small>Guess the five-letter word</small></span
+              ><span class="nav-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="game-nav-item" type="button" data-game="nta" aria-pressed="false">
+              <span class="nav-number">08</span
+              ><span class="nav-label"><strong>Name Them All</strong><small>Race friends online</small></span
+              ><span class="nav-chevron" aria-hidden="true">›</span>
+            </button>
+          </div>
+          <div class="navigation-foot">
+            <span class="online-dot" aria-hidden="true"></span> Solo games work offline
+          </div>
+        </nav>
+
+        <main class="game-card" id="games">
+          <div class="game-card-header">
+            <div>
+              <p class="section-kicker" id="game-category">01 / THE CLASSICS</p>
+              <h2 id="game-heading" tabindex="-1">Tic-Tac-Toe</h2>
+            </div>
+            <button id="restart-button" class="restart-button" type="button">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Restart</span>
+            </button>
+          </div>
+
+          <div
+            id="multiplayer-bar"
+            class="multiplayer-bar"
+            role="region"
+            aria-label="Multiplayer controls"
+            hidden
+          >
+            <span id="room-summary">Create a room or join your friends.</span>
+            <div class="multiplayer-actions">
+              <button type="button" id="online-open" class="room-button">
+                Play with friends <span aria-hidden="true">↗</span></button
+              ><button id="room-leave" class="room-leave" type="button" hidden>Disconnect</button>
+            </div>
+          </div>
+          <div class="game-card-body">
+            <div class="game-stage">
+              <section id="ttt" class="game-view" aria-labelledby="game-heading">
+                <p class="game-description">The familiar three-in-a-row challenge. Player X goes first.</p>
+                <div class="board-wrap">
+                  <div id="ttt-board" class="ttt-board" aria-label="Tic-Tac-Toe game board">
+                    <button class="ttt-cell" type="button" aria-label="Row 1, column 1"></button>
+                    <button class="ttt-cell" type="button" aria-label="Row 1, column 2"></button>
+                    <button class="ttt-cell" type="button" aria-label="Row 1, column 3"></button>
+                    <button class="ttt-cell" type="button" aria-label="Row 2, column 1"></button>
+                    <button class="ttt-cell" type="button" aria-label="Row 2, column 2"></button>
+                    <button class="ttt-cell" type="button" aria-label="Row 2, column 3"></button>
+                    <button class="ttt-cell" type="button" aria-label="Row 3, column 1"></button>
+                    <button class="ttt-cell" type="button" aria-label="Row 3, column 2"></button>
+                    <button class="ttt-cell" type="button" aria-label="Row 3, column 3"></button>
+                  </div>
+                  <p id="ttt-status" class="feedback-pill" role="status" aria-live="polite">
+                    Player X's turn
+                  </p>
                 </div>
-                <div class="navigation-foot"><span class="online-dot" aria-hidden="true"></span> Solo games work offline</div>
-            </nav>
+              </section>
 
-            <main class="game-card" id="games">
-                <div class="game-card-header">
-                    <div><p class="section-kicker" id="game-category">01 / THE CLASSICS</p><h2 id="game-heading" tabindex="-1">Tic-Tac-Toe</h2></div>
-                    <button id="restart-button" class="restart-button" type="button">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                        <span>Restart</span>
+              <section id="rps" class="game-view" hidden aria-labelledby="game-heading">
+                <p class="game-description">Make your move and see what the computer picks.</p>
+                <div class="rps-wrap">
+                  <p class="mini-label">CHOOSE YOUR MOVE</p>
+                  <div class="rps-choices">
+                    <button type="button" class="rps-choice" data-move="Rock">
+                      <span class="rps-glyph" aria-hidden="true">R</span><strong>Rock</strong
+                      ><small>01</small>
                     </button>
+                    <button type="button" class="rps-choice" data-move="Paper">
+                      <span class="rps-glyph" aria-hidden="true">P</span><strong>Paper</strong
+                      ><small>02</small>
+                    </button>
+                    <button type="button" class="rps-choice" data-move="Scissors">
+                      <span class="rps-glyph" aria-hidden="true">S</span><strong>Scissors</strong
+                      ><small>03</small>
+                    </button>
+                  </div>
+                  <p id="rps-status" class="feedback-pill" role="status" aria-live="polite">
+                    Choose a move to begin
+                  </p>
+                  <p id="rps-detail" class="supporting-text">Your result will appear here.</p>
+                  <div class="rps-scores" aria-label="Rock Paper Scissors scores">
+                    <div><span>YOU</span><strong id="rps-you">0</strong></div>
+                    <div><span>COMPUTER</span><strong id="rps-computer">0</strong></div>
+                    <div><span>DRAWS</span><strong id="rps-draws">0</strong></div>
+                  </div>
                 </div>
+              </section>
 
-                <div id="multiplayer-bar" class="multiplayer-bar" role="region" aria-label="Multiplayer controls" hidden>
-                    <span id="room-summary">Create a room or join your friends.</span>
-                    <div class="multiplayer-actions"><button type="button" id="online-open" class="room-button">Play with friends <span aria-hidden="true">↗</span></button><button id="room-leave" class="room-leave" type="button" hidden>Disconnect</button></div>
+              <section id="guess" class="game-view" hidden aria-labelledby="game-heading">
+                <p class="game-description">I'm thinking of a whole number between 1 and 100.</p>
+                <div class="centered-game">
+                  <div class="large-mark">?</div>
+                  <form id="guess-form" class="compact-form" novalidate>
+                    <label for="guess-input" class="mini-label">YOUR GUESS</label>
+                    <div class="form-row">
+                      <input
+                        id="guess-input"
+                        name="guess"
+                        type="text"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        maxlength="3"
+                        placeholder="1 – 100"
+                        required
+                      /><button class="primary-button" id="guess-submit" type="submit">Guess</button>
+                    </div>
+                  </form>
+                  <p id="guess-status" class="feedback-pill" role="status" aria-live="polite">
+                    Take your first guess
+                  </p>
+                  <p class="supporting-text">Attempts <strong id="guess-attempts">0</strong></p>
                 </div>
-                <div class="game-card-body">
-                    <div class="game-stage">
-                        <section id="ttt" class="game-view" aria-labelledby="game-heading">
-                            <p class="game-description">The familiar three-in-a-row challenge. Player X goes first.</p>
-                            <div class="board-wrap">
-                                <div id="ttt-board" class="ttt-board" aria-label="Tic-Tac-Toe game board">
-                                    <button class="ttt-cell" type="button" aria-label="Row 1, column 1"></button>
-                                    <button class="ttt-cell" type="button" aria-label="Row 1, column 2"></button>
-                                    <button class="ttt-cell" type="button" aria-label="Row 1, column 3"></button>
-                                    <button class="ttt-cell" type="button" aria-label="Row 2, column 1"></button>
-                                    <button class="ttt-cell" type="button" aria-label="Row 2, column 2"></button>
-                                    <button class="ttt-cell" type="button" aria-label="Row 2, column 3"></button>
-                                    <button class="ttt-cell" type="button" aria-label="Row 3, column 1"></button>
-                                    <button class="ttt-cell" type="button" aria-label="Row 3, column 2"></button>
-                                    <button class="ttt-cell" type="button" aria-label="Row 3, column 3"></button>
-                                </div>
-                                <p id="ttt-status" class="feedback-pill" role="status" aria-live="polite">Player X's turn</p>
-                            </div>
-                        </section>
+              </section>
 
-                        <section id="rps" class="game-view" hidden aria-labelledby="game-heading">
-                            <p class="game-description">Make your move and see what the computer picks.</p>
-                            <div class="rps-wrap">
-                                <p class="mini-label">CHOOSE YOUR MOVE</p>
-                                <div class="rps-choices">
-                                    <button type="button" class="rps-choice" data-move="Rock"><span class="rps-glyph" aria-hidden="true">R</span><strong>Rock</strong><small>01</small></button>
-                                    <button type="button" class="rps-choice" data-move="Paper"><span class="rps-glyph" aria-hidden="true">P</span><strong>Paper</strong><small>02</small></button>
-                                    <button type="button" class="rps-choice" data-move="Scissors"><span class="rps-glyph" aria-hidden="true">S</span><strong>Scissors</strong><small>03</small></button>
-                                </div>
-                                <p id="rps-status" class="feedback-pill" role="status" aria-live="polite">Choose a move to begin</p>
-                                <p id="rps-detail" class="supporting-text">Your result will appear here.</p>
-                                <div class="rps-scores" aria-label="Rock Paper Scissors scores">
-                                    <div><span>YOU</span><strong id="rps-you">0</strong></div>
-                                    <div><span>COMPUTER</span><strong id="rps-computer">0</strong></div>
-                                    <div><span>DRAWS</span><strong id="rps-draws">0</strong></div>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section id="guess" class="game-view" hidden aria-labelledby="game-heading">
-                            <p class="game-description">I'm thinking of a whole number between 1 and 100.</p>
-                            <div class="centered-game">
-                                <div class="large-mark">?</div>
-                                <form id="guess-form" class="compact-form" novalidate>
-                                    <label for="guess-input" class="mini-label">YOUR GUESS</label>
-                                    <div class="form-row"><input id="guess-input" name="guess" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="1 – 100" required><button class="primary-button" id="guess-submit" type="submit">Guess</button></div>
-                                </form>
-                                <p id="guess-status" class="feedback-pill" role="status" aria-live="polite">Take your first guess</p>
-                                <p class="supporting-text">Attempts <strong id="guess-attempts">0</strong></p>
-                            </div>
-                        </section>
-
-                        <section id="memory" class="game-view" hidden aria-labelledby="game-heading">
-                            <p class="game-description">Turn over two cards at a time. Find the six matching pairs.</p>
-                            <div class="memory-wrap">
-                                <div class="memory-meta"><span>MATCHED <strong id="memory-pairs">0 / 6</strong></span><span>MOVES <strong id="memory-moves">0</strong></span></div>
-                                <div id="memory-grid" class="memory-grid" aria-label="Memory matching game"></div>
-                                <p id="memory-status" class="feedback-pill" role="status" aria-live="polite">Choose two cards</p>
-                            </div>
-                        </section>
-
-                        <section id="reaction" class="game-view" hidden aria-labelledby="game-heading">
-                            <p class="game-description">Wait until the area turns green, then tap it as quickly as you can.</p>
-                            <div class="reaction-wrap">
-                                <button id="reaction-pad" type="button" class="reaction-pad" data-state="idle"><span class="reaction-symbol" aria-hidden="true">↗</span><strong id="reaction-pad-heading">Ready when you are.</strong><small id="reaction-pad-caption">Click here to start</small></button>
-                                <p id="reaction-status" class="feedback-pill" role="status" aria-live="polite">Your reaction time will appear here</p>
-                                <p class="supporting-text">Session best: <strong id="reaction-best">—</strong></p>
-                            </div>
-                        </section>
-
-                        <section id="math" class="game-view" hidden aria-labelledby="game-heading">
-                            <p class="game-description">Ten quick problems. Addition, subtraction and multiplication.</p>
-                            <div class="centered-game math-center">
-                                <div class="math-progress"><span>QUESTION <strong id="math-progress">1 / 10</strong></span><span>SCORE <strong id="math-score">0</strong></span></div>
-                                <progress id="math-meter" class="math-meter" max="10" value="0" aria-label="Questions completed"></progress>
-                                <div class="math-equation" id="math-equation" aria-live="polite">8 + 6 = ?</div>
-                                <form id="math-form" class="compact-form" novalidate><label for="math-input" class="mini-label">YOUR ANSWER</label><div class="form-row"><input id="math-input" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Answer" required><button id="math-submit" type="submit" class="primary-button">Check</button></div></form>
-                                <p id="math-status" class="feedback-pill" role="status" aria-live="polite">Ready to solve?</p>
-                            </div>
-                        </section>
-                         <section id="wordle" class="game-view" hidden aria-labelledby="game-heading">
-                             <p class="game-description">Six tries to find a five-letter word. Each color is a clue.</p>
-                             <div class="wordle-wrap">
-                                 <div class="wordle-board" id="wordle-board" aria-label="Word guessing board"></div>
-                                 <form id="wordle-form" class="compact-form wordle-form" novalidate><label for="wordle-input" class="mini-label">ENTER FIVE LETTERS</label><div class="form-row"><input id="wordle-input" type="text" inputmode="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Five letter word" placeholder="e.g. CRANE"><button type="submit" id="wordle-submit" class="primary-button">Guess</button></div></form>
-                                 <p id="wordle-status" class="feedback-pill" role="status" aria-live="polite">Your first guess awaits</p>
-                                 <div class="wordle-legend"><span><i class="tile-correct"></i> Right spot</span><span><i class="tile-present"></i> Wrong spot</span><span><i class="tile-absent"></i> Not in word</span></div>
-                             </div>
-                         </section>
-                         <section id="nta" class="game-view" hidden aria-labelledby="game-heading">
-                             <p class="game-description">One topic, one minute. Type every answer you can before the clock runs out.</p>
-                             <div class="nta-wrap">
-                                 <div id="nta-intro" class="nta-intro">
-                                     <div class="large-mark" aria-hidden="true">…</div>
-                                     <p class="nta-intro-title">Name Them All is played online with friends.</p>
-                                     <p class="supporting-text">Use <strong>Play with friends</strong> above to create a room and share its code, or join a friend's room. Two to eight players, each on their own device.</p>
-                                 </div>
-                                 <div id="nta-room" class="nta-room" hidden>
-                                     <div class="nta-head">
-                                         <div class="nta-topic"><p class="mini-label" id="nta-round">LOBBY</p><h3 id="nta-title">Waiting to start</h3><p id="nta-prompt" class="nta-prompt"></p></div>
-                                         <div class="nta-timer" id="nta-timer" role="timer" aria-label="Time left">—</div>
-                                     </div>
-                                     <form id="nta-form" class="compact-form" novalidate><label for="nta-input" class="mini-label">YOUR ANSWER</label><div class="form-row"><input id="nta-input" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" disabled><button type="submit" id="nta-submit" class="primary-button" disabled>Send</button></div></form>
-                                     <p id="nta-status" class="feedback-pill" role="status" aria-live="polite">Waiting for the host to start</p>
-                                     <div class="nta-actions"><button id="nta-start" type="button" class="primary-button" hidden>Start round</button></div>
-                                     <div class="nta-columns">
-                                         <div class="nta-panel"><p class="mini-label">ANSWERS <strong id="nta-count">0 / 0</strong></p><ul id="nta-found" class="nta-list" aria-label="Answers found so far"></ul></div>
-                                         <div class="nta-panel"><p class="mini-label">PLAYERS</p><ol id="nta-players" class="nta-list nta-players" aria-label="Scoreboard"></ol></div>
-                                     </div>
-                                 </div>
-                             </div>
-                         </section>
-                     </div>
-
-                     <aside class="game-info" aria-label="Game details">
-                        <div class="info-section"><p class="section-kicker">HOW TO PLAY</p><p id="game-instructions">Take turns selecting a square. Line up three of your marks horizontally, vertically, or diagonally to win.</p></div>
-                        <div class="info-section"><p class="section-kicker">GOOD TO KNOW</p><p id="game-tip">Two players can play together on the same screen. No account needed.</p></div>
-                        <div class="info-bottom"><div class="info-indicator" aria-hidden="true"><span></span><span></span><span></span></div><span>Solo games work offline. Name Them All is online.</span></div>
-                    </aside>
+              <section id="memory" class="game-view" hidden aria-labelledby="game-heading">
+                <p class="game-description">Turn over two cards at a time. Find the six matching pairs.</p>
+                <div class="memory-wrap">
+                  <div class="memory-meta">
+                    <span>MATCHED <strong id="memory-pairs">0 / 6</strong></span
+                    ><span>MOVES <strong id="memory-moves">0</strong></span>
+                  </div>
+                  <div id="memory-grid" class="memory-grid" aria-label="Memory matching game"></div>
+                  <p id="memory-status" class="feedback-pill" role="status" aria-live="polite">
+                    Choose two cards
+                  </p>
                 </div>
-            </main>
-        </div>
+              </section>
 
-        <div id="online-dialog" class="modal-backdrop" hidden>
-            <section class="online-dialog" role="dialog" aria-modal="true" aria-labelledby="online-dialog-title">
-                <div class="dialog-head"><div><p class="section-kicker">ONLINE ROOMS</p><h2 id="online-dialog-title">Play together</h2></div><button id="dialog-close" class="icon-button" type="button" aria-label="Close dialog">×</button></div>
-                <p class="dialog-copy">Create a room and share its code, or join a friend's room. Everyone plays on their own device, with 2 to 8 players per room.</p>
-                <label class="form-label" for="player-name">YOUR NAME</label><input class="room-input" id="player-name" type="text" maxlength="24" placeholder="Player name" autocomplete="nickname">
-                <div class="dialog-buttons"><button type="button" class="primary-button" id="create-room">Create room</button><div class="join-form"><input id="join-code" class="room-input" type="text" maxlength="8" placeholder="8-character code" autocapitalize="characters" aria-label="Room code"><button type="button" class="room-button" id="join-room">Join room</button></div></div>
-                <p id="dialog-message" class="dialog-message" role="status" aria-live="polite"></p>
-                <div id="room-invite" class="room-invite" hidden><span>YOUR ROOM CODE</span><strong id="current-room-code"></strong><button type="button" class="room-button" id="copy-room">Copy invite</button><p>Send this code to your friends. Up to eight players can join from their own browsers.</p></div>
-                <p class="dialog-foot">Name Them All needs Supabase to be configured. All other games always work without it.</p>
-            </section>
-        </div>
-        <footer class="site-footer"><span>Little Arcade · A web development project</span><span>Good games. Good company.</span></footer>
+              <section id="reaction" class="game-view" hidden aria-labelledby="game-heading">
+                <p class="game-description">
+                  Wait until the area turns green, then tap it as quickly as you can.
+                </p>
+                <div class="reaction-wrap">
+                  <button id="reaction-pad" type="button" class="reaction-pad" data-state="idle">
+                    <span class="reaction-symbol" aria-hidden="true">↗</span
+                    ><strong id="reaction-pad-heading">Ready when you are.</strong
+                    ><small id="reaction-pad-caption">Click here to start</small>
+                  </button>
+                  <p id="reaction-status" class="feedback-pill" role="status" aria-live="polite">
+                    Your reaction time will appear here
+                  </p>
+                  <p class="supporting-text">Session best: <strong id="reaction-best">—</strong></p>
+                </div>
+              </section>
+
+              <section id="math" class="game-view" hidden aria-labelledby="game-heading">
+                <p class="game-description">Ten quick problems. Addition, subtraction and multiplication.</p>
+                <div class="centered-game math-center">
+                  <div class="math-progress">
+                    <span>QUESTION <strong id="math-progress">1 / 10</strong></span
+                    ><span>SCORE <strong id="math-score">0</strong></span>
+                  </div>
+                  <progress
+                    id="math-meter"
+                    class="math-meter"
+                    max="10"
+                    value="0"
+                    aria-label="Questions completed"
+                  ></progress>
+                  <div class="math-equation" id="math-equation" aria-live="polite">8 + 6 = ?</div>
+                  <form id="math-form" class="compact-form" novalidate>
+                    <label for="math-input" class="mini-label">YOUR ANSWER</label>
+                    <div class="form-row">
+                      <input
+                        id="math-input"
+                        type="text"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        maxlength="6"
+                        placeholder="Answer"
+                        required
+                      /><button id="math-submit" type="submit" class="primary-button">Check</button>
+                    </div>
+                  </form>
+                  <p id="math-status" class="feedback-pill" role="status" aria-live="polite">
+                    Ready to solve?
+                  </p>
+                </div>
+              </section>
+              <section id="wordle" class="game-view" hidden aria-labelledby="game-heading">
+                <p class="game-description">Six tries to find a five-letter word. Each color is a clue.</p>
+                <div id="race" hidden>
+                  <div class="race-head">
+                    <strong id="race-title">Word race</strong><strong id="race-clock"></strong>
+                  </div>
+                  <div id="race-players"></div>
+                  <button id="race-start" class="primary-button">Start race</button>
+                </div>
+                <div class="wordle-wrap">
+                  <div class="wordle-board" id="wordle-board" aria-label="Word guessing board"></div>
+                  <p id="wordle-status" class="feedback-pill" role="status" aria-live="polite">
+                    Your first guess awaits
+                  </p>
+                  <div id="keys" aria-label="Letter keyboard"></div>
+                  <div class="wordle-legend">
+                    <span><i class="tile-correct"></i> Right spot</span
+                    ><span><i class="tile-present"></i> Wrong spot</span
+                    ><span><i class="tile-absent"></i> No match</span>
+                  </div>
+                </div>
+              </section>
+              <section id="nta" class="game-view" hidden aria-labelledby="game-heading">
+                <p class="game-description">
+                  One topic, one minute. Type every answer you can before the clock runs out.
+                </p>
+                <div class="nta-wrap">
+                  <div id="nta-intro" class="nta-intro">
+                    <div class="large-mark" aria-hidden="true">60s</div>
+                    <p class="nta-intro-title">One point per answer. First one to type it wins the point.</p>
+                    <p class="supporting-text">2–8 players · 22 topics · Small typos accepted</p>
+                  </div>
+                  <div id="nta-room" class="nta-room" hidden>
+                    <div class="nta-head">
+                      <div class="nta-topic">
+                        <p class="mini-label" id="nta-round">LOBBY</p>
+                        <h3 id="nta-title">Waiting to start</h3>
+                        <p id="nta-prompt" class="nta-prompt"></p>
+                      </div>
+                      <div class="nta-timer" id="nta-timer" role="timer" aria-label="Time left">—</div>
+                    </div>
+                    <form id="nta-form" class="compact-form" novalidate>
+                      <label for="nta-input" class="mini-label">YOUR ANSWER</label>
+                      <div class="form-row">
+                        <input
+                          id="nta-input"
+                          type="text"
+                          maxlength="60"
+                          autocomplete="off"
+                          autocapitalize="off"
+                          spellcheck="false"
+                          placeholder="Type an answer"
+                          disabled
+                        /><button type="submit" id="nta-submit" class="primary-button" disabled>Send</button>
+                      </div>
+                    </form>
+                    <p id="nta-status" class="feedback-pill" role="status" aria-live="polite">
+                      Waiting for the host to start
+                    </p>
+                    <div class="nta-actions">
+                      <button id="nta-start" type="button" class="primary-button" hidden>Start round</button>
+                    </div>
+                    <div class="nta-columns">
+                      <div class="nta-panel">
+                        <p class="mini-label">ANSWERS <strong id="nta-count">0 / 0</strong></p>
+                        <ul id="nta-found" class="nta-list" aria-label="Answers found so far"></ul>
+                      </div>
+                      <div class="nta-panel">
+                        <p class="mini-label">PLAYERS</p>
+                        <ol id="nta-players" class="nta-list nta-players" aria-label="Scoreboard"></ol>
+                      </div>
+                    </div>
+                    <details id="missed" hidden>
+                      <summary></summary>
+                      <ul class="nta-list"></ul>
+                    </details>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <details id="help">
+              <summary>How to play</summary>
+              <aside class="game-info" aria-label="Game details">
+                <div class="info-section">
+                  <p class="section-kicker">HOW TO PLAY</p>
+                  <p id="game-instructions">
+                    Take turns selecting a square. Line up three of your marks horizontally, vertically, or
+                    diagonally to win.
+                  </p>
+                </div>
+                <div class="info-section">
+                  <p class="section-kicker">GOOD TO KNOW</p>
+                  <p id="game-tip">Two players can play together on the same screen. No account needed.</p>
+                </div>
+                <div class="info-bottom">
+                  <div class="info-indicator" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <span>Play solo offline or invite friends to a room.</span>
+                </div>
+              </aside>
+            </details>
+          </div>
+        </main>
+      </div>
+
+      <div id="online-dialog" class="modal-backdrop" hidden>
+        <section class="online-dialog" role="dialog" aria-modal="true" aria-labelledby="online-dialog-title">
+          <div class="dialog-head">
+            <div>
+              <p class="section-kicker">ONLINE ROOMS</p>
+              <h2 id="online-dialog-title">Play together</h2>
+            </div>
+            <button id="dialog-close" class="icon-button" type="button" aria-label="Close dialog">×</button>
+          </div>
+          <p class="dialog-copy">
+            Create a room and share its code, or join a friend's room. Everyone plays on their own device,
+            with 2 to 8 players per room.
+          </p>
+          <label class="form-label" for="player-name">YOUR NAME</label
+          ><input
+            class="room-input"
+            id="player-name"
+            type="text"
+            maxlength="24"
+            placeholder="Player name"
+            autocomplete="nickname"
+          />
+          <div class="dialog-buttons">
+            <button type="button" class="primary-button" id="create-room">Create room</button>
+            <div class="join-form">
+              <input
+                id="join-code"
+                class="room-input"
+                type="text"
+                maxlength="8"
+                placeholder="8-character code"
+                autocapitalize="characters"
+                aria-label="Room code"
+              /><button type="button" class="room-button" id="join-room">Join room</button>
+            </div>
+          </div>
+          <p id="dialog-message" class="dialog-message" role="status" aria-live="polite"></p>
+          <div id="room-invite" class="room-invite" hidden>
+            <span>YOUR ROOM CODE</span><strong id="current-room-code"></strong
+            ><button type="button" class="room-button" id="copy-room">Copy invite</button>
+            <p>Send this code to your friends. Up to eight players can join from their own browsers.</p>
+          </div>
+          <p class="dialog-foot">Use separate devices or browser profiles for each player.</p>
+        </section>
+      </div>
+      <footer class="site-footer"><span>Little Arcade</span><span>Good games. Good company.</span></footer>
     </div>
-</body>
+  </body>
 </html>

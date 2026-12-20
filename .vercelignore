@@ -1,0 +1,5 @@
+*.sql
+*.md
+wordle-answers.txt
+tests/
+node_modules/
