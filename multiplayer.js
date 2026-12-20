@@ -30,9 +30,35 @@
   const raceStart = document.getElementById("race-start");
   const raceClock = document.getElementById("race-clock");
   const isRace = () => room?.state.game === "wordle";
-  const activeGame = () => (isRace() ? "wordle" : "nta");
+  const activeGame = () => room?.state.game || "nta";
+  const extra = () => ["spy", "draw"].includes(activeGame());
+  const onlineGames = ["wordle", "nta", "draw", "spy"];
+  const note = byId("party-note");
+  const switcher = byId("switch-game");
+  function returnToRoom() {
+    if (room) choose(activeGame());
+    return !!room;
+  }
+  switcher.onchange = async () => {
+    if (!room) return;
+    const id = room.id;
+    switcher.disabled = true;
+    note.textContent = "";
+    try {
+      await rpc("party_switch", { p_room: id, p_game: switcher.value });
+      await refreshRoom();
+    } catch (e) {
+      note.textContent = e.message;
+      switcher.value = activeGame();
+    } finally {
+      switcher.disabled = false;
+    }
+  };
+  document
+    .querySelectorAll(".create-party")
+    .forEach((b) => (b.onclick = () => (room ? returnToRoom() : openDialog())));
   const missed = document.getElementById("missed");
-  const POLL_MS = 4000; // safety net in case Realtime is not enabled for the table
+  const POLL_MS = 2500; // safety net in case Realtime is not enabled for the table
   let client = null;
   let session = null;
   let room = null; // latest snapshot from the server
@@ -60,12 +86,29 @@
   }
 
   // DIALOG -----------------------------------------------------------------
+  byId("transfer").onclick = async () => {
+    if (!room?.is_host) return;
+    try {
+      await rpc("party_host", { p_room: room.id, p_player: byId("next-host").value });
+      await refreshRoom();
+      closeDialog();
+    } catch (e) {
+      showMessage(e.message);
+    }
+  };
   function openDialog() {
+    byId("handoff").hidden =
+      !room?.is_host || room.state.phase === "playing" || room.state.players.length < 2;
+    byId("next-host").replaceChildren();
+    if (room)
+      for (const player of room.state.players)
+        if (player.id !== room.me) byId("next-host").add(new Option(player.name, player.id));
+
     document.querySelector("#online-dialog-title").textContent = room
       ? "Invite friends"
       : selectedGame === "wordle"
         ? "Wordle race"
-        : "Name Them All";
+        : gameDetails[selectedGame].title;
     dialog
       .querySelectorAll(".form-label,#player-name,.dialog-buttons,.dialog-copy")
       .forEach((el) => (el.hidden = !!room));
@@ -154,6 +197,12 @@
     const msg =
       typeof err?.message === "string" && err.message ? err.message : "Something went wrong. Try again.";
     showMessage(msg);
+    if (room) note.textContent = msg;
+    else if (dialog.hidden) {
+      try {
+        sessionStorage.removeItem("la-room");
+      } catch {}
+    }
     if (isRace()) summary.textContent = msg;
     else if (room) setStatus(msg, "bad");
   }
@@ -177,7 +226,11 @@
         if (!/^[A-F0-9]{8}$/.test(code)) throw new Error("Enter the eight-character room code.");
         id = await rpc("join_arcade_room", { p_code: code, p_name: name });
       }
+      if (action === "create" && ["spy", "draw"].includes(game))
+        await rpc("party_switch", { p_room: id, p_game: game });
       await connectRoom(id);
+      if (location.hash.startsWith("#room="))
+        history.replaceState(null, "", location.pathname + location.search);
       document.querySelector('.game-nav-item[data-game="' + activeGame() + '"]')?.click();
       closeDialog();
       if (action === "create") openDialog();
@@ -260,6 +313,11 @@
     generation++;
     if (isRace()) restartWordle();
     room = null;
+    if (location.hash.startsWith("#room="))
+      history.replaceState(null, "", location.pathname + location.search);
+    try {
+      sessionStorage.removeItem("la-room");
+    } catch {}
     lastKey = "";
     if (channel && client) {
       const previousChannel = channel;
@@ -351,46 +409,79 @@
 
   // SNAPSHOTS & RENDERING ----------------------------------------------------
   function applySnapshot(snap) {
-    if (
-      room &&
-      room.id === snap.id &&
-      (room.state.round > snap.state.round ||
-        (room.state.round === snap.state.round &&
-          ((room.state.phase === "finished" && snap.state.phase !== "finished") ||
-            room.state.players.length > snap.state.players.length ||
-            (room.board?.length || 0) > (snap.board?.length || 0))))
-    )
-      return;
+    if (room?.id === snap.id && (room.version > snap.version || room.state.round > snap.state.round)) return;
+    const changed = room && activeGame() !== (snap.state.game || "nta");
+    if (changed && isRace()) restartWordle();
+    if (!room || changed || room.state.round !== snap.state.round) note.textContent = "";
     room = snap;
+    try {
+      sessionStorage.setItem("la-room", room.code);
+    } catch {}
     deadline = performance.now() + (snap.ms_left || 0);
+    if (changed) choose(activeGame());
     updateRoomUI();
   }
-
   function updateRoomUI() {
-    const here = room && selectedGame === activeGame();
-    bar.hidden = room ? !here : !["wordle", "nta"].includes(selectedGame);
+    const here = room && selectedGame === activeGame(),
+      isNew = ["draw", "spy"].includes(selectedGame);
+    const playing = room?.state.phase === "playing";
+    bar.hidden = room ? !here : !onlineGames.includes(selectedGame) || isNew;
     roomLeave.hidden = !room;
+    byId("back-room").hidden = !room || (here && !document.body.classList.contains("browse"));
+    byId("back-room").textContent = "My party";
+    byId("host").textContent = room ? "Return to party" : "Start a party";
+    byId("enter-code").hidden = !!room;
+    byId("lobby").hidden = !here;
+    switcher.parentElement.hidden = !room?.is_host || playing;
+    switcher.value = activeGame();
+    byId("session").hidden = !room || !extra();
+    byId("modes").hidden = !!room && isRace();
+    for (const id of ["draw", "spy"]) {
+      const intro = byId(id).querySelector(".party-intro");
+      intro.hidden = !!room && activeGame() === id;
+      intro.querySelector("p").textContent = room
+        ? "Your party is in " + gameDetails[activeGame()].title + "."
+        : gameDetails[id].instructions;
+      intro.querySelector("button").textContent = room ? "Return to party" : "Play with friends";
+    }
     roomOpen.textContent = room ? "Invite · " + room.code : "Play with friends";
-    document.getElementById("restart-button").hidden = !!here || selectedGame === "nta";
-    ntaIntro.hidden = !!room;
-    ntaRoom.hidden = !room || isRace();
+    byId("restart-button").hidden = !!here || isNew || selectedGame === "nta";
+    ntaIntro.hidden = !!room && activeGame() === "nta";
+    ntaRoom.hidden = !room || activeGame() !== "nta";
+    ntaIntro.querySelector(".supporting-text").textContent = room
+      ? "Use My party to return. Hosts can switch games between rounds."
+      : "2–8 players · 22 topics · Small typos accepted";
     if (!room) {
       summary.textContent = selectedGame === "wordle" ? "Solo · 6 guesses" : "Online · 2–8 players";
       return;
     }
-    if (!here && ["wordle", "nta"].includes(selectedGame)) {
-      bar.hidden = false;
-      summary.textContent =
-        "Connected to " + gameDetails[activeGame()].title + ". Disconnect to switch rooms.";
-    } else {
-      summary.textContent = room.state.players.length + " / 8 players";
-    }
-    if (isRace() && selectedGame === "nta") {
-      ntaIntro.hidden = false;
-    }
-    document.getElementById("current-room-code").textContent = room.code;
+    summary.textContent = room.state.players.length + " / 8 players";
+    byId("current-room-code").textContent = room.code;
     roomInvite.hidden = false;
-    if (isRace()) renderRace();
+    if (!playing) stopTimer();
+    if (extra()) {
+      const id = room.id,
+        round = room.state.round;
+      partyView.render(
+        room,
+        async (action, value) => {
+          if (room?.id !== id || room.state.round !== round) return "Round over";
+          const result = await rpc("party_move", {
+            p_room: id,
+            p_round: round,
+            p_action: action,
+            p_value: value,
+          });
+          await refreshRoom();
+          return result;
+        },
+        startRound,
+      );
+      if (playing) {
+        tick();
+        if (timerId === null) timerId = setInterval(tick, 250);
+      }
+    } else if (isRace()) renderRace();
     else renderNta();
   }
   function renderRace() {
@@ -419,7 +510,7 @@
     for (const p of s.players) {
       const entry = document.createElement("span");
       entry.textContent =
-        (p.id === room.me ? "You" : p.name) + " · " + (playing ? (p.tries || 0) + "/6" : p.score + " wins");
+        (p.id === room.me ? "You" : p.name) + " · " + (playing ? (p.tries || 0) + "/6" : p.score + " pts");
       players.append(entry);
     }
   }
@@ -439,7 +530,8 @@
       return;
     }
     const left = deadline - performance.now();
-    (isRace() ? raceClock : ntaTimer).textContent = formatTime(left);
+    if (extra()) partyView.votes(left);
+    (extra() ? byId("party-time") : isRace() ? raceClock : ntaTimer).textContent = formatTime(left);
     ntaTimer.classList.toggle("is-low", left <= 10000);
     if (left <= 0) {
       if (isRace()) canGuess = false;
@@ -487,7 +579,8 @@
       : "The host chooses when to begin. Each round has a new topic.";
     if (playing) {
       const left = deadline - performance.now();
-      (isRace() ? raceClock : ntaTimer).textContent = formatTime(left);
+      if (extra()) partyView.votes(left);
+      (extra() ? byId("party-time") : isRace() ? raceClock : ntaTimer).textContent = formatTime(left);
       ntaTimer.classList.toggle("is-low", left <= 10000);
       if (timerId === null) timerId = setInterval(tick, 250);
     } else {
@@ -602,12 +695,20 @@
     }
     startRound();
   }
-  window.arcadeOnline = { onGameChange, isActiveFor, restart, openDialog, guess };
+  window.arcadeOnline = { onGameChange, isActiveFor, restart, openDialog, guess, returnToRoom };
   onGameChange();
-  const match = window.location.hash.match(/^#room=([A-Fa-f0-9]{8})(?:&game=(wordle|nta))?$/);
+  const match = window.location.hash.match(/^#room=([A-Fa-f0-9]{8})(?:&game=(wordle|nta|spy|draw))?$/);
   if (match) {
     document.querySelector('[data-game="' + (match[2] || "nta") + '"]').click();
     document.getElementById("join-code").value = match[1].toUpperCase();
     openDialog();
+  } else {
+    try {
+      const code = sessionStorage.getItem("la-room");
+      if (code && byId("player-name").value) {
+        byId("join-code").value = code;
+        begin("join");
+      }
+    } catch {}
   }
 })();

@@ -6,17 +6,22 @@
     <meta name="theme-color" content="#f5f5f7" />
     <meta
       name="description"
-      content="Eight polished mini games built with HTML, CSS and JavaScript. Play for free, no downloads."
+      content="Ten polished mini games built with HTML, CSS and JavaScript. Play for free, no downloads."
     />
-    <title>Little Arcade — Eight games and online rooms</title>
+    <title>Little Arcade — Ten games and online rooms</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="stylesheet" href="style.css" />
     <script src="dictionary.js" defer></script>
     <script src="script.js" defer></script>
     <script src="supabase-config.js" defer></script>
+    <link rel="stylesheet" href="arcade.css" />
+    <script src="arcade.js" defer></script>
+    <script src="party.js" defer></script>
     <script src="multiplayer.js" defer></script>
   </head>
-  <body>
+  <body class="browse">
     <div class="app-shell">
       <header class="site-header">
         <a href="#home" class="wordmark" aria-label="Little Arcade, home">
@@ -35,7 +40,21 @@
           >
             Games ▾
           </button>
-          <span class="header-caption">8 games · 2 online modes</span>
+          <button id="back-room" hidden></button
+          ><button id="sound" aria-label="Enable sound" aria-pressed="false">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M3 9h4l5-5v16l-5-5H3z" />
+              <path id="volume" d="m16 9 6 6m0-6-6 6" />
+            </svg>
+          </button>
           <button
             id="theme-toggle"
             class="theme-toggle"
@@ -75,25 +94,59 @@
         </div>
       </header>
 
-      <section id="home" class="hero" aria-labelledby="hero-heading">
-        <div class="hero-copy">
-          <p class="eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span> YOUR EVERYDAY MINI ARCADE
-          </p>
-          <h1 id="hero-heading">A little time to play.</h1>
-          <p>Eight games, one clean space. Play solo or challenge a friend online.</p>
+      <main id="home">
+        <section class="billboard">
+          <div>
+            <div class="mini-label">LITTLE ARCADE &nbsp; / &nbsp; GAME ROOM</div>
+            <h1>Who’s playing<span>?</span></h1>
+            <p>Ten quick games. One room for your whole crew.</p>
+            <div class="launch">
+              <button class="bold" id="host">Start a party</button><button id="enter-code">Join room</button>
+            </div>
+          </div>
+          <svg
+            viewBox="0 0 340 210"
+            aria-hidden="true"
+            stroke="#191933"
+            stroke-width="5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <ellipse cx="173" cy="187" rx="122" ry="11" opacity=".17" stroke="none" />
+            <g transform="rotate(-9 170 105)">
+              <path fill="#7464e9" d="M58 128L102 95H280V154L238 181H58Z" />
+              <path fill="#faf6ea" d="M58 128L103 86H279L238 128Z" />
+              <path fill="#433995" d="M238 128L279 86V154L238 181Z" />
+              <rect x="78" y="142" width="68" height="21" rx="10" fill="#272644" />
+              <path d="M91 152h16m10 0h8" stroke="#aefacc" />
+              <ellipse cx="135" cy="107" rx="33" ry="10" fill="#423c6a" />
+              <path fill="white" d="M127 106L115 47H133L143 106Z" />
+              <circle cx="121" cy="45" r="34" fill="#ff6f53" />
+              <path d="M100 44q0-16 17-19" fill="none" stroke="white" stroke-width="7" />
+              <path d="M181 105v9a16 7 0 0 0 32 0v-9" fill="#cf7632" />
+              <ellipse cx="197" cy="105" rx="16" ry="7" fill="#ffdb53" />
+              <path d="M218 96v9a16 7 0 0 0 32 0v-9" fill="#169a82" />
+              <ellipse cx="234" cy="96" rx="16" ry="7" fill="#70edc2" />
+              <path d="M173 148v4m30-4v4m-22 3q7 8 14 0" fill="none" />
+            </g>
+            <path d="M246 14l6 18 17 5-17 6-6 18-6-18-16-6 16-5Z" fill="#ffdf63" stroke-width="4" />
+            <path d="M39 56l8 13M23 81l16 4m253 53l12-9m-6 26l17 4" fill="none" />
+            <path d="M186 25l17 18m0-18l-17 18" stroke="#fff" stroke-width="8" />
+          </svg>
+        </section>
+        <div class="shelf">
+          <h2>Pick a game</h2>
+          <div id="filters">
+            <button aria-pressed="true">All</button><button aria-pressed="false">Solo</button
+            ><button aria-pressed="false">Party</button>
+          </div>
         </div>
-        <div class="hero-meta" aria-label="Eight games, solo and multiplayer">
-          <div><strong>08</strong><span>MINI GAMES</span></div>
-          <span class="hero-meta-separator" aria-hidden="true"></span>
-          <div><strong>∞</strong><span>REPLAYS</span></div>
-        </div>
-      </section>
-
+        <div id="cards"></div>
+      </main>
       <div class="workspace">
         <nav id="collection" class="game-navigation" aria-label="Game selection">
           <div class="navigation-top">
-            <span class="section-kicker">THE COLLECTION</span><span class="navigation-count">01 — 08</span>
+            <span class="section-kicker">THE COLLECTION</span><span class="navigation-count">01 — 10</span>
           </div>
           <p class="mobile-nav-hint">CHOOSE A GAME <span aria-hidden="true">→</span></p>
           <div class="navigation-list">
@@ -138,6 +191,15 @@
               ><span class="nav-label"><strong>Name Them All</strong><small>Race friends online</small></span
               ><span class="nav-chevron" aria-hidden="true">›</span>
             </button>
+            <button type="button" class="game-nav-item" data-game="draw" aria-pressed="false">
+              <span class="nav-number">09</span
+              ><span class="nav-label"><strong>Sketch Sprint</strong><small>Draw it. Guess it.</small></span
+              ><span class="nav-chevron">›</span></button
+            ><button type="button" class="game-nav-item" data-game="spy" aria-pressed="false">
+              <span class="nav-number">10</span
+              ><span class="nav-label"><strong>Imposter</strong><small>Find the odd one out</small></span
+              ><span class="nav-chevron">›</span>
+            </button>
           </div>
           <div class="navigation-foot">
             <span class="online-dot" aria-hidden="true"></span> Solo games work offline
@@ -180,6 +242,17 @@
                 Play with friends <span aria-hidden="true">↗</span></button
               ><button id="room-leave" class="room-leave" type="button" hidden>Disconnect</button>
             </div>
+          </div>
+          <div id="lobby" hidden>
+            <label
+              >Party game
+              <select id="switch-game">
+                <option value="nta">Name Them All</option>
+                <option value="wordle">Wordle</option>
+                <option value="draw">Sketch Sprint</option>
+                <option value="spy">Imposter</option>
+              </select></label
+            ><span id="party-note" role="status"></span>
           </div>
           <div class="game-card-body">
             <div class="game-stage">
@@ -326,6 +399,11 @@
               </section>
               <section id="wordle" class="game-view" hidden aria-labelledby="game-heading">
                 <p class="game-description">Six tries to find a five-letter word. Each color is a clue.</p>
+                <div id="modes">
+                  <button id="practice" aria-pressed="true">Free play</button
+                  ><button id="daily" aria-pressed="false">Daily puzzle</button
+                  ><button id="share-grid" hidden>Share grid</button>
+                </div>
                 <div id="race" hidden>
                   <div class="race-head">
                     <strong id="race-title">Word race</strong><strong id="race-clock"></strong>
@@ -344,6 +422,20 @@
                     ><span><i class="tile-present"></i> Wrong spot</span
                     ><span><i class="tile-absent"></i> No match</span>
                   </div>
+                </div>
+              </section>
+              <section id="draw" class="game-view" hidden>
+                <div class="party-intro">
+                  <h3>Draw it. Guess it.</h3>
+                  <p></p>
+                  <button class="primary-button create-party">Play with friends</button>
+                </div>
+              </section>
+              <section id="spy" class="game-view" hidden>
+                <div class="party-intro">
+                  <h3>Find the odd one out</h3>
+                  <p></p>
+                  <button class="primary-button create-party">Play with friends</button>
                 </div>
               </section>
               <section id="nta" class="game-view" hidden aria-labelledby="game-heading">
@@ -471,8 +563,34 @@
             ><button type="button" class="room-button" id="copy-room">Copy invite</button>
             <p>Send this code to your friends. Up to eight players can join from their own browsers.</p>
           </div>
+          <div id="handoff" hidden>
+            <label for="next-host">New host</label
+            ><select id="next-host"></select
+            ><button class="room-button" id="transfer">Pass host</button>
+          </div>
           <p class="dialog-foot">Use separate devices or browser profiles for each player.</p>
         </section>
+      </div>
+      <div id="session" hidden>
+        <div class="party-top"><b id="party-hint"></b><strong id="party-time"></strong></div>
+        <div id="drawing" hidden>
+          <canvas width="800" height="500" id="paper" aria-label="Shared drawing board"></canvas>
+          <div id="tools"><button id="undo">Undo</button><button id="clear">Clear</button></div>
+        </div>
+        <div id="mystery" hidden>
+          <div id="clues"></div>
+          <div id="votes"></div>
+        </div>
+        <form id="move">
+          <input autocomplete="off" maxlength="32" aria-label="Your answer" required /><button
+            class="primary-button"
+          >
+            Send
+          </button>
+        </form>
+        <p id="party-msg" role="status"></p>
+        <button class="primary-button" id="start-party">Start round</button>
+        <div id="roster"></div>
       </div>
       <footer class="site-footer"><span>Little Arcade</span><span>Good games. Good company.</span></footer>
     </div>

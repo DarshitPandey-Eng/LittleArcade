@@ -1,6 +1,3 @@
-// Little Arcade — seven solo games built with plain JavaScript, plus one online game (Name Them All).
-// Each game's variables and restart function are kept together below; the online game lives in multiplayer.js.
-
 const gameDetails = {
   ttt: {
     title: "Tic-Tac-Toe",
@@ -51,6 +48,20 @@ const gameDetails = {
       "Guess a five-letter word in six tries. Green = right spot, yellow = elsewhere in the word, grey = not in the word. Repeated letters are handled carefully.",
     tip: "Play solo or race friends on the same word. First to solve in three minutes wins. Each player has six guesses.",
   },
+  draw: {
+    title: "Sketch Sprint",
+    category: "09 / DRAW TOGETHER",
+    instructions:
+      "One artist has 90 seconds to draw a secret word. Everyone else guesses on their own screen.",
+    tip: "The artist and the first correct guesser each earn one point. The brush passes to the next player every round.",
+  },
+  spy: {
+    title: "Imposter",
+    category: "10 / HIDDEN ROLES",
+    instructions:
+      "Everyone except the imposter gets the same word. Give a short clue without naming it. The imposter tries to blend in.",
+    tip: "Vote after all clues arrive or in the last 30 seconds. A unique top vote for the imposter scores for the group. A tie or wrong pick scores for the imposter. No votes means no points.",
+  },
   nta: {
     title: "Name Them All",
     category: "08 / RACE YOUR FRIENDS",
@@ -62,7 +73,9 @@ const gameDetails = {
 
 document.querySelector(".wordmark").addEventListener("click", (event) => {
   event.preventDefault();
-  document.querySelector('[data-game="ttt"]').click();
+  document.body.classList.add("browse");
+  togglePicker(false);
+  if (selectedGame === "reaction") restartReaction(false);
   window.scrollTo(0, 0);
 });
 const navButtons = document.querySelectorAll(".game-nav-item");
@@ -87,7 +100,12 @@ navButtons.forEach(function (button) {
   button.addEventListener("click", function (event) {
     togglePicker(false);
     const nextGame = button.dataset.game;
-    if (nextGame === selectedGame) return;
+    document.body.classList.remove("browse");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (nextGame === selectedGame) {
+      window.arcadeOnline?.onGameChange();
+      return;
+    }
 
     // Don't let a pending reaction timer run after leaving its game.
     if (selectedGame === "reaction" && (reactionState === "waiting" || reactionState === "go")) {
@@ -1528,6 +1546,7 @@ for (const letters of ["QWERTYUIOP", "ASDFGHJKL", ["Enter", ..."ZXCVBNM", "⌫"]
 }
 document.addEventListener("keydown", (e) => {
   if (
+    document.body.classList.contains("browse") ||
     selectedGame !== "wordle" ||
     !document.querySelector("#online-dialog").hidden ||
     e.ctrlKey ||
@@ -1612,7 +1631,12 @@ function paintBoard(animate = false) {
   if (animate && !reducedMotion.matches) pendingReveal = setTimeout(tint, 820);
   else tint();
 }
+let dailyKey = "";
 function restartWordle() {
+  dailyKey = "";
+  document.querySelector("#daily").setAttribute("aria-pressed", "false");
+  document.querySelector("#practice").setAttribute("aria-pressed", "true");
+  document.querySelector("#share-grid").hidden = true;
   let next;
   do {
     next = WORD_ANSWERS[Math.floor(Math.random() * WORD_ANSWERS.length)];
@@ -1674,7 +1698,12 @@ async function typeKey(k) {
       : wordDone
         ? "The word was " + wordAnswer
         : "Guess " + (wordGuesses.length + 1) + " of 6";
-  if (wordDone) keys.hidden = true;
+  if (dailyKey) saveDaily();
+  if (wordDone) {
+    keys.hidden = true;
+    document.querySelector("#share-grid").hidden = false;
+    chime(guess === wordAnswer ? 820 : 240);
+  }
 }
 function syncRace(snap) {
   const s = snap.state,

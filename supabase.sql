@@ -133,6 +133,131 @@ end $$;
 revoke all on function public.race_guess(uuid,int,text),public.create_word_race(text) from public,anon;
 grant execute on function public.race_guess(uuid,int,text),public.create_word_race(text) to authenticated;
 
+-- Party games keep private words and ballots outside the Realtime table.
+create table if not exists public.party_secret(
+ room_id uuid primary key references public.arcade_rooms(id) on delete cascade,
+ word text not null, actor uuid not null, votes jsonb not null default '{}'
+);
+alter table public.party_secret enable row level security;
+revoke all on public.party_secret from public,anon,authenticated;
+
+create or replace function public.party_switch(p_room uuid,p_game text)
+returns void language plpgsql security definer set search_path='' as $$
+declare r public.arcade_rooms%rowtype; roster jsonb;
+begin
+ select * into r from public.arcade_rooms where id=p_room for update;
+ if not found or r.host_id is distinct from auth.uid() then raise exception 'Only the host can change games.'; end if;
+ if p_game is null or p_game not in ('wordle','nta','draw','spy') or r.state->>'phase'='playing' then raise exception 'Choose another game between rounds.'; end if;
+ select jsonb_agg(p||'{"round_score":0,"tries":0}'::jsonb order by n) into roster
+ from jsonb_array_elements(r.state->'players') with ordinality t(p,n);
+ delete from public.party_secret where room_id=p_room;
+ delete from public.race_private where room_id=p_room;
+ update public.arcade_rooms set state=jsonb_build_object('game',p_game,'phase','lobby',
+ 'round', (r.state->>'round')::int+1,'players',roster,'used',r.state->'used','round_seconds',60,
+ 'found','[]'::jsonb,'total',0,'turn',coalesce((r.state->>'turn')::int,0)),
+ ends_at=null,updated_at=now() where id=p_room;
+end $$;
+
+create or replace function public.party_start(r public.arcade_rooms)
+returns void language plpgsql security definer set search_path='' as $$
+declare
+ spy boolean:=r.state->>'game'='spy';
+ turn_no int:=coalesce((r.state->>'turn')::int,0);
+ actor_id uuid;
+ secret_word text;
+ roster jsonb;
+begin
+ if spy and cardinality(r.member_ids)<3 then raise exception 'Imposter needs at least three players.'; end if;
+ actor_id:=r.member_ids[1+case when spy then floor(random()*cardinality(r.member_ids))::int else turn_no%cardinality(r.member_ids) end];
+ select w into secret_word from unnest(string_to_array('pizza guitar camel candle apple pineapple cake penguin mountain butterfly backpack moon robot elephant flower train volcano clock chair ladder rainbow octopus bicycle airplane helicopter lighthouse watermelon castle tree mushroom star car bus snowman umbrella banana fish dolphin snake turtle giraffe rocket crown key mirror spider boat balloon sun camera scissors cloud hammer bridge house cookie tiger whale pencil book cat dog carrot clock watch shoe shirt tent microphone glasses frog kangaroo leaf strawberry television diamond island astronaut dragon cactus popcorn football horse snail bed spoon coconut beach drum dinosaur cheese shark kite feather violin park library supermarket airport school hospital bakery restaurant garden museum jungle desert ocean winter summer cricket tennis swimming basketball dance chess camping',' ')) x(w)
+ where w<>coalesce(r.state->>'answer','') and (spy or w not in ('winter','summer','camping','swimming','supermarket','dance','library','museum','basketball','cricket','tennis','jungle','desert','restaurant','airport','bakery','park','hospital','school','garden','ocean')) order by random() limit 1;
+ insert into public.party_secret(room_id,word,actor) values(r.id,secret_word,actor_id)
+ on conflict(room_id) do update set word=excluded.word,actor=excluded.actor,votes='{}';
+ select jsonb_agg(p||'{"round_score":0}'::jsonb order by n) into roster from jsonb_array_elements(r.state->'players') with ordinality t(p,n);
+ update public.arcade_rooms set state=jsonb_build_object('game',r.state->>'game','round',(r.state->>'round')::int+1,
+ 'phase','playing','players',roster,'turn',turn_no+(not spy)::int,'used',r.state->'used',
+ 'artist',case when not spy then actor_id end,'strokes','[]'::jsonb,'clues','{}'::jsonb,'voted',0),
+ ends_at=now()+interval '90 seconds',updated_at=now() where id=r.id;
+end $$;
+
+create or replace function public.party_finish(r public.arcade_rooms)
+returns void language plpgsql security definer set search_path='' as $$
+declare
+ secret public.party_secret%rowtype;
+ winners text[]:='{}';
+ leaders text[];
+ roster jsonb;
+begin
+ select * into strict secret from public.party_secret where room_id=r.id;
+ if r.state->>'game'='spy' then
+  with counts as (select value, count(*) as n from jsonb_each_text(secret.votes) group by value)
+  select array_agg(value) into leaders from counts where n=(select max(n) from counts);
+  if leaders=array[secret.actor::text] then
+   winners:=array_remove(r.member_ids,secret.actor)::text[];
+  elsif secret.votes<>'{}'::jsonb then winners:=array[secret.actor::text]; end if;
+ elsif r.state ? 'solver' then winners:=array[secret.actor::text,r.state->>'solver']; end if;
+ select jsonb_agg(case when p->>'id'=any(winners) then p||jsonb_build_object('score',(p->>'score')::int+1,'round_score',1)
+ else p end order by n) into roster from jsonb_array_elements(r.state->'players') with ordinality t(p,n);
+ update public.arcade_rooms set state=r.state||jsonb_build_object('phase','finished','players',roster,
+ 'answer',secret.word,'actor',secret.actor,'votes',secret.votes),updated_at=now() where id=r.id;
+end $$;
+
+create or replace function public.party_move(p_room uuid,p_round int,p_action text,p_value text)
+returns text language plpgsql security definer set search_path='' as $$
+declare
+ r public.arcade_rooms%rowtype;
+ secret public.party_secret%rowtype;
+ me text:=auth.uid()::text;
+ v text:=trim(p_value);
+ s jsonb;
+ done boolean:=false;
+begin
+ select * into r from public.arcade_rooms where id=p_room for update;
+ if not found or me is null or not(auth.uid()=any(r.member_ids)) then raise exception 'Join this party first.'; end if;
+ s:=r.state;
+ if (s->>'round')::int is distinct from p_round or s->>'phase'<>'playing' or r.ends_at<=clock_timestamp() then raise exception 'Round over.'; end if;
+ select * into strict secret from public.party_secret where room_id=p_room;
+ if v is null or length(v)>4800 then raise exception 'Invalid move.'; end if;
+ if s->>'game'='draw' and me=secret.actor::text then
+  if p_action='undo' and jsonb_array_length(s->'strokes')>0 then s:=jsonb_set(s,'{strokes}',(s->'strokes')- -1);
+  elsif p_action='clear' then s:=s||'{"strokes":[]}'::jsonb;
+  elsif p_action='ink' and jsonb_array_length(s->'strokes')<160 and v~'^[0-5] [1-3]( [0-9]{1,3} [0-9]{1,3})+$' then
+    s:=jsonb_set(s,'{strokes}',(s->'strokes')||jsonb_build_array(v));
+  else raise exception 'Undo or clear before drawing more.'; end if;
+ elsif s->>'game'='draw' and p_action='guess' then
+  if public.arcade_norm(v)<>secret.word and not public.arcade_near(public.arcade_norm(v),secret.word) then return 'Try another guess'; end if;
+  s:=s||jsonb_build_object('solver',me); done:=true;
+ elsif s->>'game'='spy' and p_action='clue' then
+  if length(v) not between 1 and 32 or public.arcade_norm(v)='' or (s->'clues')?me or position(secret.word in public.arcade_norm(v))>0 then raise exception 'Try a short clue without naming the word.'; end if;
+  s:=jsonb_set(s,array['clues',me],to_jsonb(v));
+ elsif s->>'game'='spy' and p_action='vote' then
+  if v=me or not(v=any(r.member_ids::text[])) or secret.votes?me or
+    ((select count(*) from jsonb_object_keys(s->'clues'))<cardinality(r.member_ids) and r.ends_at>now()+interval '30 seconds')
+    then raise exception 'Voting is unavailable.'; end if;
+  update public.party_secret set votes=votes||jsonb_build_object(me,v) where room_id=p_room;
+  s:=jsonb_set(s,'{voted}',to_jsonb((s->>'voted')::int+1));
+  done:=(s->>'voted')::int=cardinality(r.member_ids);
+ else raise exception 'Invalid action.'; end if;
+ update public.arcade_rooms set state=s,ends_at=case when done then now() else ends_at end,updated_at=now() where id=r.id;
+ if done then r.state:=s; perform public.party_finish(r); end if;
+ return 'ok';
+end $$;
+revoke all on function public.party_start(public.arcade_rooms),public.party_finish(public.arcade_rooms),
+ public.party_switch(uuid,text),public.party_move(uuid,int,text,text) from public,anon,authenticated;
+grant execute on function public.party_switch(uuid,text),public.party_move(uuid,int,text,text) to authenticated;
+
+-- Explicit handoff keeps the departing host's seat available for reconnects.
+create or replace function public.party_host(p_room uuid,p_player uuid)
+returns void language plpgsql security definer set search_path='' as $$
+begin
+ update public.arcade_rooms set host_id=p_player,updated_at=clock_timestamp()
+ where id=p_room and host_id=auth.uid() and p_player=any(member_ids)
+ and p_player<>host_id and state->>'phase'<>'playing';
+ if not found then raise exception 'Choose another room member between rounds.'; end if;
+end $$;
+revoke all on function public.party_host(uuid,uuid) from public,anon;
+grant execute on function public.party_host(uuid,uuid) to authenticated;
+
 -- 5) Helper: if a round's time has run out, close it and store the unfound answers
 create or replace function public.arcade_close_if_due(p_room uuid)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -145,6 +270,7 @@ begin
     if not found or r.state->>'phase' <> 'playing' or r.ends_at is null or r.ends_at > now() then
         return;
     end if;
+    if r.state->>'game' in ('spy','draw') then perform public.party_finish(r); return; end if;
     if r.state->>'game'='wordle' then
         update public.arcade_rooms set state=r.state||jsonb_build_object('phase','finished',
           'answer',(select answer from public.race_private where room_id=r.id)),updated_at=now() where id=r.id;
@@ -222,6 +348,7 @@ begin
     select * into r from public.arcade_rooms where code = upper(btrim(coalesce(p_code, ''))) for update;
     if not found then raise exception 'Room not found. Check the code.'; end if;
     if me = any (r.member_ids) then return r.id; end if;          -- already in: just reconnect
+    if r.state->>'game' in ('spy','draw') and r.state->>'phase'='playing' then raise exception 'Join when this round finishes.'; end if;
     if cardinality(r.member_ids) >= 8 then raise exception 'This room is full (8 players)'; end if;
 
     -- Two players with the same name would be confusing; number the newcomer.
@@ -247,7 +374,7 @@ declare
     r public.arcade_rooms%rowtype;
 begin
     if auth.uid() is null then raise exception 'Sign in first'; end if;
-    select * into r from public.arcade_rooms where id = p_room;
+    select * into r from public.arcade_rooms where id = p_room for update;
     if not found or not (auth.uid() = any (r.member_ids)) then raise exception 'You are not in this room'; end if;
 
     if r.state->>'phase' = 'playing' and r.ends_at <= now() then
@@ -262,6 +389,9 @@ begin
         'me', auth.uid(),
         'is_host', auth.uid() = r.host_id,
         'state', r.state,
+        'private', (select jsonb_build_object('word',case when (r.state->>'game'='draw')=(actor=auth.uid()) then word end,
+          'vote',votes->>(auth.uid()::text)) from public.party_secret where room_id=r.id),
+        'version',extract(epoch from r.updated_at),
         'board', (select boards->(auth.uid()::text) from public.race_private where room_id=r.id),
         'ms_left', case when r.state->>'phase' = 'playing'
                         then greatest(0, floor(extract(epoch from (r.ends_at - now())) * 1000))::bigint
@@ -290,6 +420,7 @@ begin
     if r.state->>'phase' = 'playing' then raise exception 'A round is already in progress'; end if;
     if cardinality(r.member_ids) < 2 then raise exception 'Wait for at least one friend to join'; end if;
 
+    if r.state->>'game' in ('spy','draw') then perform public.party_start(r); return true; end if;
     if r.state->>'game'='wordle' then
         insert into public.race_private(room_id,answer)
         select r.id, word from public.race_words where solution and word<>coalesce(r.state->>'answer','')
@@ -359,7 +490,7 @@ begin
         return jsonb_build_object('result', 'late');
     end if;
 
-    if r.state->>'game'='wordle' then raise exception 'Use the race board.'; end if;
+    if r.state->>'game' in ('wordle','spy','draw') then raise exception 'Use the race board.'; end if;
     v_norm := public.arcade_norm(p_text);
     if v_norm = '' or char_length(p_text) > 60 then return jsonb_build_object('result', 'invalid'); end if;
 
