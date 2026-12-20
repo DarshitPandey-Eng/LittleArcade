@@ -1,13 +1,19 @@
-# Little Arcade 2.0
+# Little Arcade 3.0
 
-Open index.html to play locally. Choose All, Solo or Party. The logo returns to the library and the speaker toggles optional click sounds. The site uses plain HTML, CSS and JavaScript. On smaller screens, tap Games to switch games and How to play for the rules.
+Open index.html to play locally. Choose All, Solo or Party. The logo returns to the library and the speaker opens sound and volume controls. The site uses plain HTML, CSS and JavaScript. On smaller screens, tap Games to switch games and How to play for the rules.
+
+## Quick start
+
+Choose Quick Blend on the home screen for an instant one-minute solo round with a pair of topics. Try alternating between them. For Fruits and Indian cities, Apple earns 1, Pune earns 2, Mumbai earns 1 and Mango earns 2.
+
+Open Name Them All to pick the topics yourself, change the clock to 30, 60 or 90 seconds, or play Classic. Select Play with friends there for a shared room. No account or nickname is required. The default sound setting is off. The site honours the device’s reduced motion setting.
 
 ## Upgrade the online games
 
 1. In the Supabase project used by this arcade, enable anonymous sign-ins if needed. Run all of supabase.sql in the SQL editor between matches. This file installs a fresh database or upgrades the Name Them All schema included in the original ZIP. It preserves room tables and updates the supplied topic lists by title. Back up any custom edits to those lists first.
 2. The original URL and publishable key are still in supabase-config.js. If moving to a different project, change both values. Use only a publishable key in browser code.
-3. Publish the static files together over HTTPS. Include all HTML, CSS, JS, SVG, PNG and webmanifest files plus DICTIONARY-LICENSE.txt. Keep sw.js alongside index.html. Keep SQL, tests and project notes outside the public site. The included .vercelignore excludes them from Vercel CLI uploads.
-4. Open the published URL in two separate browser profiles or devices. Choose Start a party or open a party game. Enter a name and create a room. Share the invitation or eight-character code. Select a game in the host dropdown between rounds. The same code and scores work for all four games. The points are cumulative, so a strong Name Them All round may give more points than a win in another game.
+3. Publish the static files together over HTTPS. Include all HTML, CSS, JS, SVG, PNG and webmanifest files plus DICTIONARY-LICENSE.txt and TOPIC-LICENSES.txt. Keep sw.js alongside index.html. Keep SQL, tests and project notes outside the public site. The included .vercelignore excludes them from Vercel CLI uploads.
+4. Open the published URL in two separate browser profiles or devices. Choose Start a party or open a party game. Enter a nickname or leave it empty for a random guest name, then create a room. Share the invitation or eight-character code. Select a game in the host dropdown between rounds. The same code and scores work for all four games. The points are cumulative, so a strong Name Them All round may give more points than a win in another game.
 
 The client loads Supabase JS from jsDelivr only for online play. It listens for room updates with a 2.5-second polling fallback. Disconnect leaves the browser session free to join another room. The original seat and score remain reserved for reconnecting with the same browser profile. To hand off before disconnecting, open Invite between rounds and select a player under New host, then Pass host. Refreshing the same tab attempts to restore the party. Disconnected players retain their seats, so start a new room if someone leaves permanently. New players joining Imposter or Sketch Sprint should wait for the current round to finish.
 
@@ -24,9 +30,13 @@ The HTTPS site registers a service worker for the static game files. After the f
 - Tic-Tac-Toe, Rock Paper Scissors, Number Guess, Memory Match, Reaction Test and Quick Math retain their original local modes.
 - Wordle uses a 6,515-word guess list including 882 possible solutions. Use the keyboard or tap letters. Invalid and repeat guesses cost no attempt. Green means correct position. Gold means the letter belongs elsewhere. Grey can also indicate an extra copy of a letter.
 - Wordle races give 2–8 players six guesses each and three minutes to solve the same word. The first correct answer received by the server wins a point. Timeouts and rounds in which everyone runs out of attempts award no point. The room shares progress counts, while each player sees their own board.
-- Name Them All gives 2–8 players a minute to claim answers across 22 rotating topics. One answer earns one point for its first claimant. Exact matches, aliases and simple plurals come first. A single added, missing, changed or swapped adjacent letter can count if one answer fits, both spellings have at least four characters and one has at least five. Short and ambiguous guesses require a closer match. Review missed answers is optional after each round.
+- Name Them All supports solo play and rooms with 2–8 players. Its 107 packs contain 16,743 answer entries, with some overlap between topics. The 12 five-letter packs require exact spelling and the indicated initial. Other categories allow small typos. Topics are curated lists, so some valid real-world answers may be missing.
+- The host can pick the first topic or let everyone vote. The leading eligible vote wins. Ties are random. With no eligible votes the server chooses. Blend excludes five-letter challenges. If both packs contain the same answer or alias, the first pack takes priority.
+- Every new answer earns 1 point. Switching topics in Blend earns 2 instead. This is measured against your own last accepted answer. A duplicate or wrong guess leaves that chain intact. Each answer goes to its first claimant in multiplayer. Exact matches, aliases and simple plurals come first. A single added, missing, changed or swapped adjacent letter can count if one answer fits, both spellings have at least four characters and one has at least five. Short and ambiguous guesses require a closer match. Review missed answers is optional after each round.
 
 ## Development
+
+The offline topic data in topics.js mirrors the SQL seed. Derived terms come from WordNet 3.1, country-json, city-timezones and the game dictionary. Keep TOPIC-LICENSES.txt and DICTIONARY-LICENSE.txt with copies. The server checks online answers, bonus scoring and timer expiry. Local packs are readable in the browser, so this is for friendly play. Custom server-only topics can be selected randomly but need corresponding client entries to appear in pickers.
 
 The offline dictionary uses SCOWL data and additional game words. Keep DICTIONARY-LICENSE.txt with distributions. wordle-answers.txt lists the solution pool. Keep the browser constants and SQL seed in sync when editing it.
 
@@ -35,6 +45,7 @@ For the local database and three-browser test, install Node 22 or newer and run 
 ```sh
 npm install --no-save @electric-sql/pglite@0.6.3 playwright-core@1.66.1
 node tests/party.mjs
+node tests/blend.mjs
 CHROME_PATH=/path/to/chromium node tests/rooms.mjs
 ```
 

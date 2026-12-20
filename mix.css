@@ -1,0 +1,322 @@
+#volume-panel {
+  position: absolute;
+  z-index: 10;
+  right: 12px;
+  top: 56px;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  box-shadow: 0 10px 35px #19163821;
+  font-size: 13px;
+  font-weight: 600;
+}
+#loudness,
+#solo-progress {
+  accent-color: var(--accent);
+}
+#mute,
+.quiet {
+  font-size: 13px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 15px;
+}
+.nta-intro .supporting-text:empty {
+  display: none;
+}
+#solo,
+#solo-setup {
+  width: 100%;
+}
+#solo-setup {
+  max-width: 416px;
+  margin: auto;
+}
+.playlist,
+.mix-mode,
+.mix-row,
+.solo-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.playlist {
+  margin-bottom: 18px;
+  color: var(--muted-strong);
+  font-size: 13px;
+}
+.playlist span + span:before {
+  content: "·";
+  margin-right: 10px;
+}
+.mix-mode {
+  background: var(--surface-soft);
+  padding: 4px;
+  border-radius: 14px;
+  gap: 2px;
+}
+.mix-mode button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--muted-strong);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 12px;
+  border-radius: 11px;
+}
+.mix-mode button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 2px 7px #19163822;
+}
+.mix-mode button:last-child[aria-pressed="true"] {
+  background: linear-gradient(120deg, #5b47cd, #ab397b);
+  color: white;
+}
+.mix-panel .tip {
+  font-size: 14px;
+  color: var(--muted-strong);
+  max-width: 38ch;
+  min-height: 40px;
+  margin: 12px auto;
+  text-align: center;
+}
+.mix-panel label,
+#party-vote {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-strong);
+  min-width: 0;
+  text-align: left;
+  margin-bottom: 12px;
+}
+.mix-panel select,
+#party-vote select {
+  font: inherit;
+  font-size: 15px;
+  min-width: 0;
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-overflow: ellipsis;
+}
+.mix-row label:first-child {
+  flex: 1;
+}
+.mix-row label:last-child {
+  width: 86px;
+}
+#solo-start {
+  width: 100%;
+  margin-top: 6px;
+}
+#solo-board {
+  text-align: left;
+  margin: 0 auto 14px;
+}
+#solo-progress {
+  width: 100%;
+  height: 6px;
+  border: none;
+  display: block;
+  margin: 15px 0 8px;
+}
+#solo-topic {
+  margin: 3px 0 0;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  font-size: clamp(20px, 3vw, 26px);
+}
+.solo-stats {
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted-strong);
+  margin-bottom: 18px;
+}
+.solo-stats strong {
+  font-size: 20px;
+  color: var(--accent);
+}
+#solo-list b {
+  color: var(--green);
+}
+#solo-list {
+  max-height: 145px;
+}
+#solo-missed {
+  padding: 10px 0;
+}
+#solo-board:has(#solo-form[hidden]) + #solo-setup .playlist {
+  display: none;
+}
+#solo-form {
+  max-width: none;
+  width: 100%;
+}
+#party-settings,
+#party-vote {
+  margin: 8px auto 0;
+  width: min(100%, 415px);
+}
+#party-vote small {
+  font-size: 12px;
+  font-weight: 500;
+}
+#nta-room:has(#nta-form[hidden]):not(.finished) .nta-head {
+  display: none;
+}
+#nta-start {
+  min-height: 42px;
+}
+#nta-status {
+  margin: 8px auto;
+}
+.confetti {
+  pointer-events: none;
+  position: fixed;
+  z-index: 88;
+  width: 8px;
+  height: 13px;
+  border-radius: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes arrive {
+    from {
+      opacity: 0.25;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes claim {
+    from {
+      opacity: 0.1;
+      transform: translateX(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(1deg);
+    }
+    50% {
+      transform: translateY(-5px) rotate(-1deg);
+    }
+  }
+  .game-view:not([hidden]),
+  .online-dialog,
+  #session,
+  .tile,
+  #solo-board,
+  .mix-panel label:not([hidden]) {
+    animation: arrive 0.25s ease-out;
+  }
+  .billboard svg {
+    animation: float 5s ease-in-out infinite;
+  }
+  #solo-list li:first-child,
+  #nta-found li.just-added {
+    animation: claim 0.24s ease-out;
+  }
+  button:active:not(:disabled) {
+    scale: 0.975;
+  }
+}
+@media (max-width: 740px) {
+  body:not(.browse) #sound {
+    display: flex;
+  }
+  .header-actions:has(#back-room:not([hidden])) #sound {
+    display: none;
+  }
+  #volume-panel {
+    top: 52px;
+  }
+  #nta-room:has(#nta-form:not([hidden])) .nta-prompt {
+    margin-top: 3px;
+  }
+  #solo-list {
+    max-height: 120px;
+  }
+}
+@media (max-width: 385px) {
+  body:not(.browse) .theme-toggle {
+    display: none;
+  }
+}
+.billboard {
+  background:
+    radial-gradient(#51429120 0.85px, transparent 1px) right / 12px 12px,
+    linear-gradient(115deg, #e4dfff 15%, #c3b8fe 65%, #ffc3ca);
+}
+.cover {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--paint) 84%, white),
+    var(--paint) 65%,
+    color-mix(in srgb, var(--paint) 80%, #a3a5ff)
+  );
+}
+#quick-mix {
+  background: linear-gradient(120deg, #513bbd, #762479);
+}
+#solo-progress::-webkit-progress-bar {
+  background: var(--surface-soft);
+  border-radius: 8px;
+}
+#solo-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #775aff, #ff78a4);
+  border-radius: 8px;
+  transition: width 0.15s linear;
+}
+@media (max-width: 880px) {
+  .launch button {
+    padding: 10px 13px;
+  }
+}
+@media (max-width: 600px) {
+  .launch {
+    gap: 6px;
+  }
+  .launch button {
+    padding: 10px 9px;
+    font-size: 12px;
+  }
+  .billboard svg {
+    top: 11%;
+    width: 32%;
+  }
+}
+@media (max-width: 375px) {
+  .launch button {
+    padding: 10px 7px;
+    font-size: 11px;
+  }
+  .billboard {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 340px) {
+  .launch button {
+    padding: 10px 5px;
+  }
+}

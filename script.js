@@ -66,8 +66,8 @@ const gameDetails = {
     title: "Name Them All",
     category: "08 / RACE YOUR FRIENDS",
     instructions:
-      "Everyone in the room sees the same topic. Type as many answers as you can in 60 seconds. Each answer can only be claimed once: the first player to type it gets the point.",
-    tip: "Needs an online room with 2 to 8 players. Spacing and simple plurals are fine. A small typo can count when only one answer fits.",
+      "Play solo or with 2–8 friends. Type an answer and press Enter. Each answer scores once. In Blend, switch between topics to score two points instead of one.",
+    tip: "Most topics accept small, unambiguous typos. Five-letter rounds require an exact word. In parties, the leading vote wins unless the host chooses a topic.",
   },
 };
 
@@ -205,6 +205,7 @@ tttCells.forEach(function (cell, index) {
     });
 
     if (winningLine) {
+      celebrate();
       tttStatus.textContent = "Player " + tttTurn + " wins!";
       tttFinished = true;
       winningLine.forEach(function (position) {
@@ -273,6 +274,7 @@ rpsButtons.forEach(function (button) {
       (yourMove === "Scissors" && computerMove === "Paper")
     ) {
       rpsScores.you++;
+      cue("right");
       rpsStatus.textContent = "You win this round!";
     } else {
       rpsScores.computer++;
@@ -327,6 +329,7 @@ guessForm.addEventListener("submit", function (event) {
     guessStatus.textContent =
       "Correct! You found it in " + guessAttempts + (guessAttempts === 1 ? " attempt." : " attempts.");
     guessInput.disabled = true;
+    celebrate();
     guessSubmit.disabled = true;
   } else {
     guessStatus.textContent =
@@ -402,6 +405,8 @@ function flipMemoryCard(index) {
 
   if (memoryDeck[first] === memoryDeck[second]) {
     memoryMatched++;
+    if (memoryMatched === 6) celebrate();
+    else cue("right");
     [first, second].forEach(function (position) {
       memoryGrid.children[position].classList.remove("revealed");
       memoryGrid.children[position].classList.add("matched");
@@ -485,7 +490,10 @@ reactionPad.addEventListener("click", function () {
     reactionStatus.textContent = "You clicked before green. Try again.";
   } else if (reactionState === "go") {
     const milliseconds = Math.max(0, Math.round(performance.now() - reactionStart));
-    if (reactionBest === null || milliseconds < reactionBest) reactionBest = milliseconds;
+    if (reactionBest === null || milliseconds < reactionBest) {
+      reactionBest = milliseconds;
+      cue("bonus");
+    }
     document.getElementById("reaction-best").textContent = reactionBest + " ms";
     showReaction("result", milliseconds + " ms", "Click to test again");
     reactionStatus.textContent = "Reaction recorded. Can you beat it?";
@@ -565,13 +573,17 @@ mathForm.addEventListener("submit", function (event) {
 
   const correct = answer === mathAnswer;
   const rightAnswer = mathAnswer;
-  if (correct) mathScore++;
+  if (correct) {
+    mathScore++;
+    cue("right");
+  } else cue("miss");
   document.getElementById("math-score").textContent = mathScore;
   mathInput.value = "";
   document.getElementById("math-meter").value = mathQuestionNumber;
 
   if (mathQuestionNumber === 10) {
     mathFinished = true;
+    if (mathScore >= 7) celebrate();
     mathInput.disabled = true;
     mathSubmit.disabled = true;
     mathEquation.textContent = mathScore + " / 10";
@@ -1656,6 +1668,7 @@ function restartWordle() {
   paintBoard();
 }
 function rejectGuess(msg) {
+  cue("miss");
   wordleStatus.textContent = msg;
   if (!reducedMotion.matches)
     wordleBoard.animate(
@@ -1702,7 +1715,8 @@ async function typeKey(k) {
   if (wordDone) {
     keys.hidden = true;
     document.querySelector("#share-grid").hidden = false;
-    chime(guess === wordAnswer ? 820 : 240);
+    if (guess === wordAnswer) celebrate();
+    else cue("miss");
   }
 }
 function syncRace(snap) {

@@ -18,6 +18,9 @@
     <script src="supabase-config.js" defer></script>
     <link rel="stylesheet" href="arcade.css" />
     <script src="arcade.js" defer></script>
+    <script src="topics.js" defer></script>
+    <script src="mix.js" defer></script>
+    <link rel="stylesheet" href="mix.css" />
     <script src="party.js" defer></script>
     <script src="multiplayer.js" defer></script>
   </head>
@@ -31,6 +34,10 @@
           <span>little arcade<span class="brand-period">.</span></span>
         </a>
         <div class="header-actions">
+          <div id="volume-panel" hidden>
+            <label for="loudness">Volume</label
+            ><input type="range" id="loudness" min="0" max="100" value="45" /><button id="mute">Mute</button>
+          </div>
           <button
             type="button"
             class="room-button"
@@ -99,9 +106,10 @@
           <div>
             <div class="mini-label">LITTLE ARCADE &nbsp; / &nbsp; GAME ROOM</div>
             <h1>Who’s playing<span>?</span></h1>
-            <p>Ten quick games. One room for your whole crew.</p>
+            <p>Ten quick games. Solo or with friends.</p>
             <div class="launch">
-              <button class="bold" id="host">Start a party</button><button id="enter-code">Join room</button>
+              <button class="bold" id="quick-mix">Quick Blend</button><button id="host">Start a party</button
+              ><button id="enter-code">Join room</button>
             </div>
           </div>
           <svg
@@ -188,7 +196,8 @@
             </button>
             <button class="game-nav-item" type="button" data-game="nta" aria-pressed="false">
               <span class="nav-number">08</span
-              ><span class="nav-label"><strong>Name Them All</strong><small>Race friends online</small></span
+              ><span class="nav-label"
+                ><strong>Name Them All</strong><small>Solo or party · Blend</small></span
               ><span class="nav-chevron" aria-hidden="true">›</span>
             </button>
             <button type="button" class="game-nav-item" data-game="draw" aria-pressed="false">
@@ -439,14 +448,51 @@
                 </div>
               </section>
               <section id="nta" class="game-view" hidden aria-labelledby="game-heading">
-                <p class="game-description">
-                  One topic, one minute. Type every answer you can before the clock runs out.
-                </p>
                 <div class="nta-wrap">
                   <div id="nta-intro" class="nta-intro">
-                    <div class="large-mark" aria-hidden="true">60s</div>
-                    <p class="nta-intro-title">One point per answer. First one to type it wins the point.</p>
-                    <p class="supporting-text">2–8 players · 22 topics · Small typos accepted</p>
+                    <p class="supporting-text"></p>
+                    <div id="solo">
+                      <div id="solo-board" hidden>
+                        <div class="nta-head">
+                          <div class="nta-topic">
+                            <p class="mini-label" id="solo-label">SOLO</p>
+                            <h3 id="solo-topic"></h3>
+                          </div>
+                          <b class="nta-timer" id="solo-time"></b>
+                        </div>
+                        <progress id="solo-progress" aria-label="Time remaining"></progress>
+                        <div class="solo-stats">
+                          <strong id="solo-score"></strong><span id="solo-count"></span>
+                        </div>
+                        <form id="solo-form" class="compact-form">
+                          <div class="form-row">
+                            <input
+                              type="text"
+                              maxlength="60"
+                              autocomplete="off"
+                              autocapitalize="off"
+                              spellcheck="false"
+                              enterkeyhint="send"
+                              placeholder="Type an answer"
+                              aria-label="Solo answer"
+                              id="solo-answer"
+                            /><button class="primary-button">Send</button>
+                          </div>
+                        </form>
+                        <p role="status" class="feedback-pill" id="solo-status"></p>
+                        <ul id="solo-list" class="nta-list"></ul>
+                        <details id="solo-missed" hidden>
+                          <summary></summary>
+                          <ul class="nta-list"></ul>
+                        </details>
+                      </div>
+                      <div id="solo-setup">
+                        <div class="playlist"><span>107 topics</span><span>16,743 answers</span></div>
+                        <div id="solo-settings"></div>
+                        <button class="primary-button" id="solo-start">Play solo</button>
+                      </div>
+                      <button class="quiet" id="stop-solo" hidden>End round</button>
+                    </div>
                   </div>
                   <div id="nta-room" class="nta-room" hidden>
                     <div class="nta-head">
@@ -475,6 +521,12 @@
                     <p id="nta-status" class="feedback-pill" role="status" aria-live="polite">
                       Waiting for the host to start
                     </p>
+                    <div id="party-settings"></div>
+                    <div id="party-vote">
+                      <label for="vote-topic">Vote for a topic</label
+                      ><select id="vote-topic"></select
+                      ><small id="tally"></small>
+                    </div>
                     <div class="nta-actions">
                       <button id="nta-start" type="button" class="primary-button" hidden>Start round</button>
                     </div>
@@ -534,13 +586,13 @@
             Create a room and share its code, or join a friend's room. Everyone plays on their own device,
             with 2 to 8 players per room.
           </p>
-          <label class="form-label" for="player-name">YOUR NAME</label
+          <label class="form-label" for="player-name">NICKNAME · OPTIONAL</label
           ><input
             class="room-input"
             id="player-name"
             type="text"
             maxlength="24"
-            placeholder="Player name"
+            placeholder="Random guest name"
             autocomplete="nickname"
           />
           <div class="dialog-buttons">

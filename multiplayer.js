@@ -179,7 +179,12 @@
     return client;
   }
   function playerName() {
-    const value = document.getElementById("player-name").value.trim().slice(0, 24);
+    const value =
+      byId("player-name").value.trim().slice(0, 24) ||
+      ["Sunny", "Mint", "Indigo", "Peach", "Lime", "Sky", "Plum"][Math.floor(Math.random() * 7)] +
+        " " +
+        Math.floor(100 + Math.random() * 900);
+    byId("player-name").value = value;
     if (!value) throw new Error("Enter your name before creating or joining a room.");
     try {
       localStorage.setItem("la-player-name", value);
@@ -351,7 +356,15 @@
       callGen = generation;
     raceStart.disabled = ntaStart.disabled = true;
     try {
-      await rpc("arcade_start", { p_room: id });
+      if (activeGame() === "nta") {
+        const options = mix.party.read();
+        await rpc("nta_begin", {
+          p_room: id,
+          p_first: options.first,
+          p_second: options.second,
+          p_seconds: options.seconds,
+        });
+      } else await rpc("arcade_start", { p_room: id });
       if (callGen === generation) await refreshRoom();
     } catch (err) {
       if (callGen === generation) reportError(err);
@@ -376,6 +389,15 @@
     const snap = await rpc("arcade_snapshot", { p_room: id });
     if (callGen === generation) applySnapshot(snap);
   }
+  byId("vote-topic").onchange = async (e) => {
+    if (!room || !e.target.value) return;
+    try {
+      await rpc("nta_vote", { p_room: room.id, p_title: e.target.value });
+      await refreshRoom();
+    } catch (err) {
+      reportError(err);
+    }
+  };
   ntaStart.addEventListener("click", startRound);
 
   // Answers are never blocked by a previous answer still travelling: each one is its own request.
@@ -387,8 +409,10 @@
       const round = room.state.round;
       const res = await rpc("arcade_submit", { p_room: id, p_text: text });
       if (callGen !== generation || room.state.phase !== "playing" || room.state.round !== round) return;
-      if (res.result === "correct") setStatus("✓ " + res.label + "  +1 point", "good");
-      else if (res.result === "duplicate")
+      if (res.result === "correct") {
+        cue(res.points === 2 ? "bonus" : "right");
+        setStatus("✓ " + res.label + (res.points === 2 ? "  +2 switch!" : "  +1 point"), "good");
+      } else if (res.result === "duplicate")
         setStatus(res.label + " was already named" + (res.mine ? " by you." : " by " + res.by + "."), "bad");
       else if (res.result === "late") setStatus("Time's up!", "bad");
       else if (res.result === "invalid") setStatus("Type a word or two, then press Enter.", "bad");
@@ -413,6 +437,16 @@
     const changed = room && activeGame() !== (snap.state.game || "nta");
     if (changed && isRace()) restartWordle();
     if (!room || changed || room.state.round !== snap.state.round) note.textContent = "";
+    if (
+      room?.state.phase === "playing" &&
+      snap.state.phase === "finished" &&
+      selectedGame === activeGame() &&
+      !document.body.classList.contains("browse")
+    ) {
+      const high = Math.max(...snap.state.players.map((p) => p.round_score));
+      if (high && snap.state.players.some((p) => p.id === snap.me && p.round_score === high)) celebrate();
+      else cue("end");
+    }
     room = snap;
     try {
       sessionStorage.setItem("la-room", room.code);
@@ -431,6 +465,7 @@
     byId("back-room").textContent = "My party";
     byId("host").textContent = room ? "Return to party" : "Start a party";
     byId("enter-code").hidden = !!room;
+    byId("quick-mix").hidden = !!room;
     byId("lobby").hidden = !here;
     switcher.parentElement.hidden = !room?.is_host || playing;
     switcher.value = activeGame();
@@ -446,13 +481,15 @@
     }
     roomOpen.textContent = room ? "Invite · " + room.code : "Play with friends";
     byId("restart-button").hidden = !!here || isNew || selectedGame === "nta";
+    byId("solo").hidden = !!room;
+    if (room) mix.cancel();
     ntaIntro.hidden = !!room && activeGame() === "nta";
     ntaRoom.hidden = !room || activeGame() !== "nta";
     ntaIntro.querySelector(".supporting-text").textContent = room
       ? "Use My party to return. Hosts can switch games between rounds."
-      : "2–8 players · 22 topics · Small typos accepted";
+      : "";
     if (!room) {
-      summary.textContent = selectedGame === "wordle" ? "Solo · 6 guesses" : "Online · 2–8 players";
+      summary.textContent = selectedGame === "wordle" ? "Solo · 6 guesses" : "Solo or 2–8 players";
       return;
     }
     summary.textContent = room.state.players.length + " / 8 players";
@@ -524,12 +561,23 @@
       timerId = null;
     }
   }
+  let lastSecond;
   function tick() {
     if (!room || room.state.phase !== "playing") {
       stopTimer();
       return;
     }
     const left = deadline - performance.now();
+    const sec = Math.ceil(left / 1000);
+    if (
+      sec > 0 &&
+      sec <= 3 &&
+      sec !== lastSecond &&
+      selectedGame === activeGame() &&
+      !document.body.classList.contains("browse")
+    )
+      cue("tick");
+    lastSecond = sec;
     if (extra()) partyView.votes(left);
     (extra() ? byId("party-time") : isRace() ? raceClock : ntaTimer).textContent = formatTime(left);
     ntaTimer.classList.toggle("is-low", left <= 10000);
@@ -571,11 +619,27 @@
     const finished = s.phase === "finished";
     const lobby = s.phase === "lobby";
 
+    byId("party-settings").hidden = playing || !room.is_host;
+    byId("party-vote").querySelector("label").textContent = room.is_host
+      ? "Party vote · optional"
+      : "Vote for a topic";
+    byId("party-vote").hidden = playing;
+    const counts = {};
+    for (const title of Object.values(s.ballots || {})) counts[title] = (counts[title] || 0) + 1;
+    byId("tally").textContent =
+      Object.entries(counts)
+        .map(([t, n]) => t + " · " + n)
+        .join(" / ") || "Optional · Ties are random";
+    byId("vote-topic").value = s.ballots?.[me] || "";
     // Header and countdown
     ntaRound.textContent = lobby ? "LOBBY" : "ROUND " + s.round + (finished ? " · FINISHED" : "");
-    ntaTitle.textContent = s.topic ? s.topic.title : "Waiting to start";
+    ntaTitle.textContent = s.topic
+      ? [s.topic.title, s.topic.second].filter(Boolean).join(" + ")
+      : "Pick a round";
     ntaPrompt.textContent = s.topic
-      ? s.topic.prompt
+      ? s.topic.second
+        ? "Alternate topics for +2 points."
+        : s.topic.prompt
       : "The host chooses when to begin. Each round has a new topic.";
     if (playing) {
       const left = deadline - performance.now();
@@ -604,7 +668,14 @@
         setStatus("Go! Type an answer and press Enter.");
       }
     }
-    if (canType && wasDisabled && dialog.hidden && selectedGame === "nta") ntaInput.focus();
+    if (
+      canType &&
+      wasDisabled &&
+      dialog.hidden &&
+      selectedGame === "nta" &&
+      !document.body.classList.contains("browse")
+    )
+      ntaInput.focus();
 
     // Players, best first
     const ranked = s.players
@@ -631,10 +702,16 @@
 
     // Answers found (and, once the round is over, the ones nobody found)
     ntaCount.textContent = s.found.length + " / " + s.total;
+    const newlyFound = s.found.length > ntaFound.childElementCount;
     ntaFound.replaceChildren();
     [...s.found]
       .reverse()
-      .forEach((f) => ntaFound.append(listItem(f.by === me ? "mine" : "", f.label, nameOf(f.by))));
+      .forEach((f) =>
+        ntaFound.append(
+          listItem(f.by === me ? "mine" : "", f.label, nameOf(f.by) + (f.points === 2 ? " +2" : "")),
+        ),
+      );
+    if (newlyFound && playing) ntaFound.firstElementChild?.classList.add("just-added");
     ntaForm.hidden = !playing;
     ntaRoom.classList.toggle("finished", finished);
     ntaFound.closest(".nta-panel").hidden = !s.found.length && !playing;
@@ -669,7 +746,7 @@
         best === 0
           ? "Nobody scored this round."
           : winners.length === 1
-            ? winners[0] + " wins the round with " + best + (best === 1 ? " answer!" : " answers!")
+            ? winners[0] + " wins the round with " + best + (best === 1 ? " point!" : " points!")
             : "Tie between " + winners.join(" & ") + " with " + best + " each!";
       setStatus(
         (everything ? "Every answer found! " : "Time's up! ") +
