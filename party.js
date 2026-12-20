@@ -7,6 +7,22 @@ const partyView = (() => {
   const form = el("move"),
     input = form.querySelector("input"),
     msg = el("party-msg");
+  let thickness = 1;
+  const sizes = document.createElement("div");
+  sizes.className = "brushes";
+  sizes.setAttribute("role", "group");
+  sizes.setAttribute("aria-label", "Brush size");
+  ["Fine", "Medium", "Bold"].forEach((title, i) => {
+    const button = document.createElement("button");
+    button.textContent = title;
+    button.setAttribute("aria-pressed", i === 0);
+    button.onclick = () => {
+      thickness = i + 1;
+      for (const child of sizes.children) child.setAttribute("aria-pressed", child === button);
+    };
+    sizes.append(button);
+  });
+  el("tools").append(sizes);
   let room,
     roundKey = "",
     send,
@@ -62,7 +78,7 @@ const partyView = (() => {
     if (room?.state.artist !== room?.me || room.state.phase !== "playing" || stroke) return;
     pointer = e.pointerId;
     canvas.setPointerCapture(pointer);
-    stroke = [color, color === 5 ? 3 : 1, ...point(e)];
+    stroke = [color, color === 5 ? 3 : thickness, ...point(e)];
     ink(stroke);
   };
   canvas.onpointermove = (e) => {
@@ -178,6 +194,7 @@ const partyView = (() => {
           (room.private.vote ? " · Vote locked" : "");
       else hint.textContent = artist ? "Draw " + role : name(s.artist) + " is drawing";
     }
+    screen.classList.toggle("final-round", end);
     if (end) {
       const winners = s.players.filter((p) => p.round_score).map((p) => p.name);
       hint.textContent =

@@ -1,10 +1,14 @@
-# Little Arcade 3.0
+# Little Arcade 4.0
 
 Open index.html to play locally. Choose All, Solo or Party. The logo returns to the library and the speaker opens sound and volume controls. The site uses plain HTML, CSS and JavaScript. On smaller screens, tap Games to switch games and How to play for the rules.
 
+## Upgrading from 3.0
+
+If the v3 games already work online, publish the full set of static files including play.js, play.css and the updated service worker. The database is unchanged. Close older tabs and reopen the site after publishing to refresh the offline cache. The instructions below for setting up Supabase are for earlier releases or a new deployment.
+
 ## Quick start
 
-Choose Quick Blend on the home screen for an instant one-minute solo round with a pair of topics. Try alternating between them. For Fruits and Indian cities, Apple earns 1, Pune earns 2, Mumbai earns 1 and Mango earns 2.
+Choose Arcade Rush to race through twelve short puzzles. Choose Quick Blend on the home screen for an instant one-minute solo round with a pair of topics. Try alternating between them. For Fruits and Indian cities, Apple earns 1, Pune earns 2, Mumbai earns 1 and Mango earns 2.
 
 Open Name Them All to pick the topics yourself, change the clock to 30, 60 or 90 seconds, or play Classic. Select Play with friends there for a shared room. No account or nickname is required. The default sound setting is off. The site honours the device’s reduced motion setting.
 
@@ -27,7 +31,14 @@ The HTTPS site registers a service worker for the static game files. After the f
 - Imposter (3–8) privately gives everyone except one player the same word. Submit a clue and vote once all clues arrive or in the final 30 seconds. The unique highest vote must identify the imposter for the group to score. Otherwise the imposter scores, except when no votes were cast. Individual ballots appear after the round.
 - Daily Wordle changes at midnight UTC (5:30 a.m. in India). The device saves daily guesses locally. Share grid copies a spoiler-free result. Restart returns to Free play and Daily puzzle resumes the saved game.
 
-- Tic-Tac-Toe, Rock Paper Scissors, Number Guess, Memory Match, Reaction Test and Quick Math retain their original local modes.
+- Arcade Rush gives you 45 seconds and three hearts to answer twelve mixed challenges. Use the three choices or keys 1, 2 and 3. Leaving the game ends that run.
+- Rock Paper Scissors is first to three against Byte. A draw gives no point. In Lockout, both players must change their last move, including after a tie.
+- Tic-Tac-Toe supports two people sharing one device or a computer opponent. Fade gives each side three marks. Place a fourth on an empty square and the ringed mark disappears before checking the winning line. A 30-turn limit prevents endless games.
+- Number Guess offers seven attempts. Use the narrowing range to choose the next midpoint.
+- Memory Match offers four, six or eight illustrated pairs and tracks streaks.
+- Reaction Test measures three green signals and reports the median. Early taps require a retry. The best time stays for the browser session.
+- Quick Math adds an Expert mode, exact division, missing numbers, streaks and a review of mistakes.
+- Sketch Sprint includes three line widths. Erasing always uses the widest stroke.
 - Wordle uses a 6,515-word guess list including 882 possible solutions. Use the keyboard or tap letters. Invalid and repeat guesses cost no attempt. Green means correct position. Gold means the letter belongs elsewhere. Grey can also indicate an extra copy of a letter.
 - Wordle races give 2–8 players six guesses each and three minutes to solve the same word. The first correct answer received by the server wins a point. Timeouts and rounds in which everyone runs out of attempts award no point. The room shares progress counts, while each player sees their own board.
 - Name Them All supports solo play and rooms with 2–8 players. Its 107 packs contain 16,743 answer entries, with some overlap between topics. The 12 five-letter packs require exact spelling and the indicated initial. Other categories allow small typos. Topics are curated lists, so some valid real-world answers may be missing.
@@ -44,6 +55,7 @@ For the local database and three-browser test, install Node 22 or newer and run 
 
 ```sh
 npm install --no-save @electric-sql/pglite@0.6.3 playwright-core@1.66.1
+CHROME_PATH=/path/to/chromium node tests/local.mjs
 node tests/party.mjs
 node tests/blend.mjs
 CHROME_PATH=/path/to/chromium node tests/rooms.mjs

@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#f5f5f7" />
     <meta
       name="description"
-      content="Ten polished mini games built with HTML, CSS and JavaScript. Play for free, no downloads."
+      content="Eleven polished mini games built with HTML, CSS and JavaScript. Play for free, no downloads."
     />
-    <title>Little Arcade — Ten games and online rooms</title>
+    <title>Little Arcade — Eleven games and online rooms</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-192.png" />
@@ -21,6 +21,8 @@
     <script src="topics.js" defer></script>
     <script src="mix.js" defer></script>
     <link rel="stylesheet" href="mix.css" />
+    <link rel="stylesheet" href="play.css" />
+    <script src="play.js" defer></script>
     <script src="party.js" defer></script>
     <script src="multiplayer.js" defer></script>
   </head>
@@ -106,7 +108,7 @@
           <div>
             <div class="mini-label">LITTLE ARCADE &nbsp; / &nbsp; GAME ROOM</div>
             <h1>Who’s playing<span>?</span></h1>
-            <p>Ten quick games. Solo or with friends.</p>
+            <p>Eleven quick games. Solo or with friends.</p>
             <div class="launch">
               <button class="bold" id="quick-mix">Quick Blend</button><button id="host">Start a party</button
               ><button id="enter-code">Join room</button>
@@ -154,19 +156,18 @@
       <div class="workspace">
         <nav id="collection" class="game-navigation" aria-label="Game selection">
           <div class="navigation-top">
-            <span class="section-kicker">THE COLLECTION</span><span class="navigation-count">01 — 10</span>
+            <span class="section-kicker">THE COLLECTION</span><span class="navigation-count">01 — 11</span>
           </div>
           <p class="mobile-nav-hint">CHOOSE A GAME <span aria-hidden="true">→</span></p>
           <div class="navigation-list">
             <button class="game-nav-item is-active" type="button" data-game="ttt" aria-pressed="true">
               <span class="nav-number">01</span
-              ><span class="nav-label"><strong>Tic-Tac-Toe</strong><small>Two player classic</small></span
+              ><span class="nav-label"><strong>Tic-Tac-Toe</strong><small>Solo or two players</small></span
               ><span class="nav-chevron" aria-hidden="true">›</span>
             </button>
             <button class="game-nav-item" type="button" data-game="rps" aria-pressed="false">
               <span class="nav-number">02</span
-              ><span class="nav-label"
-                ><strong>Rock Paper Scissors</strong><small>Beat the computer</small></span
+              ><span class="nav-label"><strong>Rock Paper Scissors</strong><small>First to three</small></span
               ><span class="nav-chevron" aria-hidden="true">›</span>
             </button>
             <button class="game-nav-item" type="button" data-game="guess" aria-pressed="false">
@@ -176,7 +177,8 @@
             </button>
             <button class="game-nav-item" type="button" data-game="memory" aria-pressed="false">
               <span class="nav-number">04</span
-              ><span class="nav-label"><strong>Memory Match</strong><small>Find all six pairs</small></span
+              ><span class="nav-label"
+                ><strong>Memory Match</strong><small>Flip the illustrated cards</small></span
               ><span class="nav-chevron" aria-hidden="true">›</span>
             </button>
             <button class="game-nav-item" type="button" data-game="reaction" aria-pressed="false">
@@ -207,6 +209,11 @@
             ><button type="button" class="game-nav-item" data-game="spy" aria-pressed="false">
               <span class="nav-number">10</span
               ><span class="nav-label"><strong>Imposter</strong><small>Find the odd one out</small></span
+              ><span class="nav-chevron">›</span>
+            </button>
+            <button type="button" class="game-nav-item" data-game="rush" aria-pressed="false">
+              <span class="nav-number">11</span
+              ><span class="nav-label"><strong>Arcade Rush</strong><small>Three games in 45s</small></span
               ><span class="nav-chevron">›</span>
             </button>
           </div>
@@ -265,8 +272,25 @@
           </div>
           <div class="game-card-body">
             <div class="game-stage">
+              <section id="rush" class="game-view" hidden aria-labelledby="game-heading">
+                <div class="rush-inner">
+                  <div class="rush-stats">
+                    <span id="rush-life" role="img"></span><strong id="rush-score"></strong
+                    ><b id="rush-clock"></b>
+                  </div>
+                  <progress id="rush-meter" max="45" value="45" aria-label="Time left"></progress>
+                  <div class="rush-box">
+                    <div id="rush-art" aria-hidden="true"></div>
+                    <h3 id="rush-prompt" aria-live="polite"></h3>
+                  </div>
+                  <p id="rush-note" role="status"></p>
+                  <button class="primary-button" id="rush-go">Start rush</button>
+                  <div id="rush-choices" hidden></div>
+                </div>
+              </section>
               <section id="ttt" class="game-view" aria-labelledby="game-heading">
-                <p class="game-description">The familiar three-in-a-row challenge. Player X goes first.</p>
+                <div id="ttt-mode"></div>
+                <div id="ttt-tally"></div>
                 <div class="board-wrap">
                   <div id="ttt-board" class="ttt-board" aria-label="Tic-Tac-Toe game board">
                     <button class="ttt-cell" type="button" aria-label="Row 1, column 1"></button>
@@ -286,39 +310,38 @@
               </section>
 
               <section id="rps" class="game-view" hidden aria-labelledby="game-heading">
-                <p class="game-description">Make your move and see what the computer picks.</p>
-                <div class="rps-wrap">
-                  <p class="mini-label">CHOOSE YOUR MOVE</p>
-                  <div class="rps-choices">
-                    <button type="button" class="rps-choice" data-move="Rock">
-                      <span class="rps-glyph" aria-hidden="true">R</span><strong>Rock</strong
-                      ><small>01</small>
-                    </button>
-                    <button type="button" class="rps-choice" data-move="Paper">
-                      <span class="rps-glyph" aria-hidden="true">P</span><strong>Paper</strong
-                      ><small>02</small>
-                    </button>
-                    <button type="button" class="rps-choice" data-move="Scissors">
-                      <span class="rps-glyph" aria-hidden="true">S</span><strong>Scissors</strong
-                      ><small>03</small>
-                    </button>
+                <div class="duel">
+                  <div id="rps-mode"></div>
+                  <div class="arena">
+                    <div class="duel-score">
+                      <div>You <strong id="rps-you">0</strong></div>
+                      <small>FIRST TO 3</small>
+                      <div><strong id="rps-computer">0</strong> Byte</div>
+                    </div>
+                    <div class="fighters">
+                      <div id="your-pick"></div>
+                      <b id="duel-vs">VS</b>
+                      <div id="bot-pick"></div>
+                    </div>
+                    <div id="rps-history" aria-label="Recent rounds"></div>
                   </div>
-                  <p id="rps-status" class="feedback-pill" role="status" aria-live="polite">
-                    Choose a move to begin
-                  </p>
-                  <p id="rps-detail" class="supporting-text">Your result will appear here.</p>
-                  <div class="rps-scores" aria-label="Rock Paper Scissors scores">
-                    <div><span>YOU</span><strong id="rps-you">0</strong></div>
-                    <div><span>COMPUTER</span><strong id="rps-computer">0</strong></div>
-                    <div><span>DRAWS</span><strong id="rps-draws">0</strong></div>
+                  <div aria-live="polite">
+                    <h3 id="rps-status"></h3>
+                    <p id="rps-detail"></p>
                   </div>
+                  <div id="moves"></div>
                 </div>
               </section>
 
               <section id="guess" class="game-view" hidden aria-labelledby="game-heading">
-                <p class="game-description">I'm thinking of a whole number between 1 and 100.</p>
+                <p class="game-description">Find the hidden number in seven guesses.</p>
                 <div class="centered-game">
-                  <div class="large-mark">?</div>
+                  <div class="radar">
+                    <div id="scope"></div>
+                    <div class="bound"><b id="floor">1</b><span>to</span><b id="ceiling">100</b></div>
+                    <div id="range"><i></i></div>
+                    <div id="trail"></div>
+                  </div>
                   <form id="guess-form" class="compact-form" novalidate>
                     <label for="guess-input" class="mini-label">YOUR GUESS</label>
                     <div class="form-row">
@@ -337,12 +360,12 @@
                   <p id="guess-status" class="feedback-pill" role="status" aria-live="polite">
                     Take your first guess
                   </p>
-                  <p class="supporting-text">Attempts <strong id="guess-attempts">0</strong></p>
+                  <p class="supporting-text">Guesses left <strong id="guess-attempts">7</strong></p>
                 </div>
               </section>
 
               <section id="memory" class="game-view" hidden aria-labelledby="game-heading">
-                <p class="game-description">Turn over two cards at a time. Find the six matching pairs.</p>
+                <div id="memory-mode"></div>
                 <div class="memory-wrap">
                   <div class="memory-meta">
                     <span>MATCHED <strong id="memory-pairs">0 / 6</strong></span
@@ -356,12 +379,11 @@
               </section>
 
               <section id="reaction" class="game-view" hidden aria-labelledby="game-heading">
-                <p class="game-description">
-                  Wait until the area turns green, then tap it as quickly as you can.
-                </p>
+                <p class="game-description">Tap on green. Three clean starts set your median time.</p>
                 <div class="reaction-wrap">
+                  <div id="times"></div>
                   <button id="reaction-pad" type="button" class="reaction-pad" data-state="idle">
-                    <span class="reaction-symbol" aria-hidden="true">↗</span
+                    <span class="reaction-symbol" aria-hidden="true"></span
                     ><strong id="reaction-pad-heading">Ready when you are.</strong
                     ><small id="reaction-pad-caption">Click here to start</small>
                   </button>
@@ -373,7 +395,7 @@
               </section>
 
               <section id="math" class="game-view" hidden aria-labelledby="game-heading">
-                <p class="game-description">Ten quick problems. Addition, subtraction and multiplication.</p>
+                <div id="math-mode"></div>
                 <div class="centered-game math-center">
                   <div class="math-progress">
                     <span>QUESTION <strong id="math-progress">1 / 10</strong></span
@@ -386,6 +408,7 @@
                     value="0"
                     aria-label="Questions completed"
                   ></progress>
+                  <div id="combo"></div>
                   <div class="math-equation" id="math-equation" aria-live="polite">8 + 6 = ?</div>
                   <form id="math-form" class="compact-form" novalidate>
                     <label for="math-input" class="mini-label">YOUR ANSWER</label>

@@ -3,6 +3,12 @@ const byId = (id) => document.getElementById(id);
 const choose = (id) => document.querySelector('.game-nav-item[data-game="' + id + '"]').click();
 const catalogue = [
   [
+    "rush",
+    "Solo · 45 seconds",
+    "#d6bbff",
+    '<path fill="#fff" d="M13 18h65v45H13z"/><path fill="#ffdb50" d="M47 3 23 44h18L36 73 70 27H50l9-24Z"/><path d="M8 29h9M2 40h12M7 51h8"/>',
+  ],
+  [
     "wordle",
     "Solo + party",
     "#a6edbc",
@@ -28,7 +34,7 @@ const catalogue = [
   ],
   [
     "ttt",
-    "2 local players",
+    "Solo + local",
     "#9cdaff",
     '<path d="M30 8v60m30-60v60M11 27h68M11 50h68"/><path d="M13 9l11 11m-11 0L24 9m41 46 11 11m-11 0 11-11" stroke-width="5"/><circle cx="45" cy="39" r="8" fill="white"/>',
   ],
@@ -82,12 +88,12 @@ for (const [id, tag, color, icon] of catalogue) {
 byId("filters").onclick = (e) => {
   if (e.target.tagName !== "BUTTON") return;
   for (const b of byId("filters").children) b.setAttribute("aria-pressed", b === e.target);
-  for (const [i, card] of [...byId("cards").children].entries()) {
+  for (const card of byId("cards").children) {
     card.hidden =
       e.target.textContent === "Party"
-        ? i > 3
+        ? !["wordle", "nta", "draw", "spy"].includes(card.dataset.id)
         : e.target.textContent === "Solo"
-          ? [1, 2, 4].includes(i)
+          ? ["draw", "spy"].includes(card.dataset.id)
           : false;
   }
 };
@@ -192,7 +198,7 @@ function celebrate() {
   if (document.body.classList.contains("browse") || document.hidden) return;
   cue("win");
   if (reducedMotion.matches) return;
-  const origin = byId("games").getBoundingClientRect();
+  const origin = document.querySelector(".game-stage").getBoundingClientRect();
   const x = origin.left + origin.width / 2,
     y = Math.min(innerHeight * 0.5, Math.max(100, origin.top + 220));
   for (let i = 0; i < 34; i++) {

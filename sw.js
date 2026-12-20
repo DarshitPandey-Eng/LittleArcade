@@ -1,5 +1,5 @@
 // Cache only the public app shell. Room requests always use the network.
-const key = "little-arcade-v3.0.0";
+const key = "little-arcade-v4.0.0";
 const assets = [
   "index.html",
   "style.css",
@@ -10,6 +10,8 @@ const assets = [
   "mix.js",
   "topics.js",
   "mix.css",
+  "play.js",
+  "play.css",
   "party.js",
   "multiplayer.js",
   "supabase-config.js",
