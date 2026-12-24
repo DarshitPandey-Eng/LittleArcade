@@ -717,10 +717,6 @@
     font-size: 12px;
   }
 }
-#cards:has(.tile[data-id="rush"]:not([hidden])):has(.tile[data-id="spy"]:not([hidden]))
-  .tile[data-id="rush"] {
-  grid-column: span 2;
-}
 @media (min-width: 1041px) {
   #cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -731,7 +727,7 @@
     radial-gradient(#29214225 1px, transparent 1.3px) 0 0/10px 10px,
     linear-gradient(125deg, #b8a7ff, #ffb9c1);
 }
-.tile[data-id="rush"] .cover:after {
+.tile[data-id="price"] .cover:after {
   content: "NEW";
   font-style: italic;
   font-size: 11px;
@@ -746,29 +742,6 @@
   padding: 4px 8px;
   background: #282640;
   color: #fff;
-}
-@media (max-width: 600px) {
-  #cards:has(.tile[data-id="spy"]:not([hidden])) .tile[data-id="rush"] {
-    display: grid;
-    grid-template-columns: 36% 1fr;
-    grid-template-rows: 1fr 1fr;
-    column-gap: 9px;
-    padding: 6px;
-  }
-  .tile[data-id="rush"] .cover:after {
-    display: none;
-  }
-  #cards:has(.tile[data-id="spy"]:not([hidden])) .tile[data-id="rush"] .cover {
-    height: 72px;
-    grid-row: span 2;
-  }
-  #cards:has(.tile[data-id="spy"]:not([hidden])) .tile[data-id="rush"] strong {
-    margin-top: 0;
-    align-self: end;
-  }
-  #cards:has(.tile[data-id="spy"]:not([hidden])) .tile[data-id="rush"] small {
-    align-self: start;
-  }
 }
 .rush-inner {
   width: min(100%, 450px);

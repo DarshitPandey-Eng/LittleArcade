@@ -1,0 +1,199 @@
+.tile[data-id="price"] .cover {
+  background:
+    radial-gradient(#24554825 1px, transparent 1.5px) 0 0/12px 12px,
+    linear-gradient(130deg, #77e2c6, #cdf8ac);
+}
+.price-inner {
+  width: min(100%, 430px);
+  margin: auto;
+  text-align: center;
+  font-size: 14px;
+}
+.price-top,
+.price-track,
+.price-stamp,
+.receipt-line,
+#price-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.price-top {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.price-track {
+  margin: 10px 0 14px;
+  gap: 5px;
+}
+.price-track i {
+  flex: 1;
+  background: var(--border);
+  border-radius: 6px;
+  height: 5px;
+}
+.price-track .filled {
+  background: #20b58c;
+}
+.price-ticket {
+  padding: 12px 8px 17px;
+  color: #242239;
+  border: 2px solid #252439;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 32%, white 51%, #e6fff5);
+  box-shadow: 0 4px #26233c;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.price-picture {
+  height: clamp(130px, 23vh, 205px);
+  aspect-ratio: 1;
+  margin: 0 auto 6px;
+  background-size: 400% 400%;
+  mix-blend-mode: multiply;
+}
+.price-ticket.opened .price-picture {
+  height: 96px;
+}
+.price-ticket small {
+  display: inline-block;
+  color: #11614e;
+  letter-spacing: 1.2px;
+  font-weight: 850;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.price-ticket h3 {
+  font-size: clamp(19px, 4vw, 24px);
+  margin: 4px 0;
+  letter-spacing: -0.6px;
+}
+.price-ticket b {
+  font-weight: 600;
+  color: #545565;
+  font-size: 13px;
+}
+.price-tag {
+  display: block;
+  font-size: 48px;
+  transform: rotate(-9deg);
+  margin: 12px auto;
+  background: #ffc76e;
+  width: 104px;
+  border-radius: 20px;
+  border: 3px solid;
+}
+#price-form label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  font-size: 24px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 0 12px;
+}
+#price-form label:focus-within {
+  border-color: var(--focus);
+}
+#price-input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  height: 48px;
+}
+#price .primary-button {
+  background: #146956;
+  color: white;
+  height: 52px;
+  font-weight: 750;
+  min-width: 100px;
+  border-radius: 16px;
+}
+#price .primary-button:hover {
+  background: #0f5446;
+}
+#price-next {
+  width: 100%;
+  margin-top: 12px;
+}
+.price-stamp {
+  color: #252439;
+  padding: 10px 18px;
+  background: #ffda8e;
+  border-radius: 14px;
+  outline: 2px dashed #85551b66;
+  outline-offset: -5px;
+}
+.price-stamp strong {
+  font-size: clamp(24px, 6vw, 34px);
+}
+.price-source,
+#price-count {
+  margin: 10px 0;
+  color: var(--muted-strong);
+  line-height: 1.5;
+  font-size: 12px;
+}
+.price-source a {
+  color: inherit;
+  font-weight: 700;
+}
+#price h4 {
+  margin: 15px 0 8px;
+  overflow-wrap: anywhere;
+}
+.receipt-line {
+  padding: 8px 2px;
+  border-bottom: 1px dashed var(--border);
+  font-size: 13px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.receipt-line span:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.receipt-line span:last-child {
+  font-weight: 800;
+}
+#price-error,
+.urgent {
+  color: #d64c38;
+}
+#price-error:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .price-picture {
+    animation: unbag 0.36s ease-out;
+  }
+  .price-stamp {
+    animation: stamp-in 0.38s ease-out;
+  }
+  @keyframes unbag {
+    from {
+      opacity: 0;
+      transform: translateY(-14px) rotate(-6deg) scale(0.8);
+    }
+  }
+  @keyframes stamp-in {
+    from {
+      opacity: 0;
+      transform: scale(1.15) rotate(6deg);
+    }
+    65% {
+      transform: scale(0.96) rotate(-2deg);
+    }
+  }
+}

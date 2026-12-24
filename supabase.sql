@@ -147,7 +147,7 @@ declare r public.arcade_rooms%rowtype; roster jsonb;
 begin
  select * into r from public.arcade_rooms where id=p_room for update;
  if not found or r.host_id is distinct from auth.uid() then raise exception 'Only the host can change games.'; end if;
- if p_game is null or p_game not in ('wordle','nta','draw','spy') or r.state->>'phase'='playing' then raise exception 'Choose another game between rounds.'; end if;
+ if p_game is null or p_game not in ('wordle','nta','draw','spy','price') or r.state->>'phase'='playing' then raise exception 'Choose another game between rounds.'; end if;
  select jsonb_agg(p||'{"round_score":0,"tries":0}'::jsonb order by n) into roster
  from jsonb_array_elements(r.state->'players') with ordinality t(p,n);
  delete from public.party_secret where room_id=p_room;
@@ -265,6 +265,119 @@ create table if not exists public.nta_pool(
 );
 alter table public.nta_pool enable row level security;
 revoke all on public.nta_pool from public,anon,authenticated;
+-- Guess the Price. The public room only lists who has locked in until reveal.
+create table if not exists public.price_items (
+ id int primary key, rupees int not null check(rupees>0)
+);
+create table if not exists public.price_entries (
+ room_id uuid primary key references public.arcade_rooms(id) on delete cascade,
+ guesses jsonb not null default '{}'
+);
+alter table public.price_items enable row level security;
+alter table public.price_entries enable row level security;
+revoke all on public.price_entries, public.price_items from public, anon, authenticated;
+insert into public.price_items values
+ (0,71),
+ (1,380),
+ (2,24),
+ (3,54),
+ (4,26),
+ (5,58),
+ (6,28),
+ (7,76),
+ (8,30),
+ (9,19),
+ (10,111),
+ (11,130),
+ (12,82),
+ (13,52),
+ (14,35),
+ (15,47),
+ (16,1990),
+ (17,449),
+ (18,5990),
+ (19,149),
+ (20,2190),
+ (21,79),
+ (22,13990),
+ (23,2990),
+ (24,12900),
+ (25,3790),
+ (26,7900),
+ (27,2190),
+ (28,8900),
+ (29,18900),
+ (30,2190),
+ (31,11900)
+on conflict(id) do update set rupees=excluded.rupees;
+
+create or replace function public.price_start(r public.arcade_rooms)
+returns void language plpgsql security definer set search_path='' as $$
+declare
+ seen jsonb:=coalesce(r.state->'seen','[]');
+ item_id int;
+ roster jsonb;
+begin
+ if jsonb_array_length(seen)>=5 then seen:='[]'; end if;
+ select id into strict item_id from public.price_items
+ where not seen @> jsonb_build_array(id) and
+ case jsonb_array_length(seen)
+ when 0 then id<16 when 1 then id between 16 and 23
+ when 2 then id>=24 else true end
+ order by random() limit 1;
+ select jsonb_agg(p||jsonb_build_object('round_score',0,'match_points',
+ case when seen='[]' then 0 else coalesce((p->>'match_points')::int,0) end) order by n)
+ into roster from jsonb_array_elements(r.state->'players') with ordinality t(p,n);
+ insert into public.price_entries(room_id) values(r.id)
+ on conflict(room_id) do update set guesses='{}';
+ update public.arcade_rooms set state=jsonb_build_object('game','price','phase','playing',
+ 'round',(r.state->>'round')::int+1,'players',roster,'used',r.state->'used',
+ 'seen',seen||jsonb_build_array(item_id),'locked','[]'::jsonb,'round_seconds',20),
+ ends_at=clock_timestamp()+interval '20 seconds',updated_at=clock_timestamp() where id=r.id;
+end $$;
+
+create or replace function public.price_finish(r public.arcade_rooms)
+returns void language plpgsql security definer set search_path='' as $$
+declare target int; answers jsonb; roster jsonb;
+begin
+ select rupees into strict target from public.price_items where id=(r.state->'seen'->>-1)::int;
+ delete from public.price_entries where room_id=r.id returning guesses into strict answers;
+ with results as (
+ select p,n,case when g is null then 0 when g=target then 100
+ else greatest(0,100-greatest(1,round(100.0*abs(g-target)/target)::int)) end as pts
+ from jsonb_array_elements(r.state->'players') with ordinality t(p,n)
+ cross join lateral (select (answers->>(p->>'id'))::int as g) v
+ )
+ select jsonb_agg(p||jsonb_build_object('round_score',pts,
+ 'score',(p->>'score')::int+(pts>0 and pts=(select max(pts) from results))::int,
+ 'match_points',(p->>'match_points')::int+pts) order by n) into roster from results;
+ update public.arcade_rooms set state=r.state||jsonb_build_object('phase','finished',
+ 'players',roster,'target',target,'guesses',answers),ends_at=null,updated_at=clock_timestamp() where id=r.id;
+end $$;
+
+create or replace function public.price_submit(p_room uuid,p_round int,p_guess int)
+returns void language plpgsql security definer set search_path='' as $$
+declare r public.arcade_rooms%rowtype; me uuid:=auth.uid();
+begin
+ select * into r from public.arcade_rooms where id=p_room for update;
+ if not found or me is null or not(me=any(r.member_ids)) then raise exception 'Join this room first.'; end if;
+ if r.state->>'game' is distinct from 'price' or r.state->>'phase'<>'playing'
+ or (r.state->>'round')::int is distinct from p_round then raise exception 'This item has closed.'; end if;
+ if r.ends_at<=clock_timestamp() then perform public.price_finish(r); return; end if;
+ if p_guess is null or p_guess not between 1 and 999999 then raise exception 'Use whole rupees from 1 to 999999.'; end if;
+ if (r.state->'locked') ? me::text then raise exception 'Guess already locked.'; end if;
+ update public.price_entries set guesses=guesses||jsonb_build_object(me::text,p_guess) where room_id=r.id;
+ r.state:=jsonb_set(r.state,'{locked}',(r.state->'locked')||jsonb_build_array(me));
+ if jsonb_array_length(r.state->'locked')=cardinality(r.member_ids) then
+ perform public.price_finish(r);
+ else
+ update public.arcade_rooms set state=r.state,updated_at=clock_timestamp() where id=r.id;
+ end if;
+end $$;
+revoke all on function public.price_start(public.arcade_rooms), public.price_finish(public.arcade_rooms),
+ public.price_submit(uuid,int,int) from public,anon,authenticated;
+grant execute on function public.price_submit(uuid,int,int) to authenticated;
+
 -- 5) Helper: if a round's time has run out, close it and store the unfound answers
 create or replace function public.arcade_close_if_due(p_room uuid)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -277,6 +390,7 @@ begin
     if not found or r.state->>'phase' <> 'playing' or r.ends_at is null or r.ends_at > now() then
         return;
     end if;
+    if r.state->>'game'='price' then perform public.price_finish(r); return; end if;
     if r.state->>'game' in ('spy','draw') then perform public.party_finish(r); return; end if;
     if r.state->>'game'='wordle' then
         update public.arcade_rooms set state=r.state||jsonb_build_object('phase','finished',
@@ -356,7 +470,7 @@ begin
     select * into r from public.arcade_rooms where code = upper(btrim(coalesce(p_code, ''))) for update;
     if not found then raise exception 'Room not found. Check the code.'; end if;
     if me = any (r.member_ids) then return r.id; end if;          -- already in: just reconnect
-    if r.state->>'game' in ('spy','draw') and r.state->>'phase'='playing' then raise exception 'Join when this round finishes.'; end if;
+    if r.state->>'game' in ('spy','draw','price') and r.state->>'phase'='playing' then raise exception 'Join when this round finishes.'; end if;
     if cardinality(r.member_ids) >= 8 then raise exception 'This room is full (8 players)'; end if;
 
     -- Two players with the same name would be confusing; number the newcomer.
@@ -428,6 +542,7 @@ begin
     if r.state->>'phase' = 'playing' then raise exception 'A round is already in progress'; end if;
     if cardinality(r.member_ids) < 2 then raise exception 'Wait for at least one friend to join'; end if;
 
+    if r.state->>'game'='price' then perform public.price_start(r); return true; end if;
     if r.state->>'game' in ('spy','draw') then perform public.party_start(r); return true; end if;
     if r.state->>'game'='wordle' then
         insert into public.race_private(room_id,answer)
@@ -556,7 +671,7 @@ begin
         return jsonb_build_object('result', 'late');
     end if;
 
-    if r.state->>'game' in ('wordle','spy','draw') then raise exception 'Use the race board.'; end if;
+    if r.state->>'game' in ('wordle','spy','draw','price') then raise exception 'Use the race board.'; end if;
     v_norm := public.arcade_norm(p_text);
     if v_norm = '' or char_length(p_text) > 60 then return jsonb_build_object('result', 'invalid'); end if;
 

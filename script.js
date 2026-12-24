@@ -1,4 +1,10 @@
 const gameDetails = {
+  price: {
+    title: "Guess the Price",
+    category: "12 / SHOPPING",
+    instructions: "Guess the listed price in whole rupees for the quantity shown. Five items, up to 100 points each. In a party, you have 20 seconds per item.",
+    tip: "Closer guesses earn more points. Being 20% high or low earns 80. Only an exact guess earns 100. Pictures are illustrative and prices are fixed snapshots.",
+  },
   rush: {
     title: "Arcade Rush",
     category: "11 / CROSSOVER",
@@ -177,6 +183,7 @@ document.getElementById("restart-button").onclick = () => {
   }
   if (selectedGame === "wordle") restartWordle();
   else if (selectedGame === "nta") restartNta();
+  else if (selectedGame === "price") priceGame.reset();
   else localGames.reset(selectedGame);
 };
 // 07 — FIVE-LETTER WORD GAME -----------------------------------------------

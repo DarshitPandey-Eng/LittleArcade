@@ -1,144 +1,75 @@
-# Sunshift Racing 5.2 · Overdrive
+# Little Arcade 5.0
 
-**Turn your hands into a steering wheel.**
+Open index.html to play locally. Choose All, Solo or Party. The logo returns to the library and the speaker opens sound and volume controls. The site uses plain HTML, CSS and JavaScript. On smaller screens, tap Games to switch games and How to play for the rules.
 
-Sunshift is a 3D arcade racer that runs in your browser. Hold your hands up to a webcam and tilt them to steer. You can also race with a keyboard or touch controls without granting camera access.
+## Upgrading from 4.0
 
-## Your first race
+For existing v4 rooms, run UPDATE_PRICE.sql once in the Supabase SQL editor between matches. This adds Guess the Price without replacing topics. For a new setup use supabase.sql instead. Publish the static files together, including goods.webp, market.webp, products.js, price.js, price.css and sw.js. Close old tabs and reload after deploying. Solo play works without SQL.
 
-For a first drive, choose the Apex GT and Pacific Coast. Select **AI wheel** for camera driving, **Try gestures** for practice or **Drive now** for keyboard or touch. Open Settings to select the AI Wheel preset. The garage throttle switch controls keyboard and touch input.
+## Guess the Price
 
-| Mode | Goal |
-| --- | --- |
-| Endless | Three lives and continuous traffic on a looping road. Survive as far as possible. |
-| Traffic | Dodge moving cars for 4.8 km with three lives. |
-| World Tour | Clear 12 events, earn up to 36 stars and unlock three more cars. |
-| Gate Rush | Choose a path through 24 gates and chase a personal score on each course. |
-| Rival Sprint | Start sixth and overtake five computer-controlled drivers. |
-| Time Attack | Set a time, then race a ghost of your best run through three sectors. |
+Guess five whole-rupee prices. Each match starts with groceries, home goods and tech, then two surprises. Reference prices are fixed Indian store snapshots rounded to whole rupees. Each reveal links to the source. Photos are illustrative, so use the printed quantity. Prices vary by location and date.
 
-## Overdrive
+Solo is untimed. In rooms, 2–8 friends have 20 seconds per item. Guesses stay private until everyone locks or the clock expires. The host advances. No response earns zero. Each guess earns 100 minus the rounded percentage error, with zero as the minimum and 100 reserved for exact matches. The match winner has the highest score out of 500. The top positive score per item also earns one shared arcade point, including ties.
 
-Select the car name in the garage for the full lineup. Six new models are immediately available alongside your original cars. The garage shows top speeds with your workshop upgrades.
+This is a casual game. Solo answers ship in products.js and a determined player could look them up. The server calculates room scores and enforces one submission per person. When refreshing data, keep product positions, image cells and SQL price_items IDs aligned. Update both SQL files and bump the service worker cache version.
 
-| Model | Drive | Base top speed | Character |
-| --- | --- | --- | --- |
-| Rook V8 | RWD | 273 km/h | High torque, loose rear |
-| Kite 4X | AWD | 238 km/h | Fast launch and high grip |
-| Prism P1 | RWD | 304 km/h | Long straights |
-| Bison ST | AWD | 224 km/h | Quick pickup from low speeds |
-| Echo LX | FWD | 258 km/h | Stable turns |
-| Mica Spyder | RWD | 261 km/h | Agile open-top car |
+## Quick start
 
-**Keyboard** — Use short taps for corrections or hold to reach full steering. Shift and B both activate boost. Choose Smooth, Balanced or Quick under Settings → Driving and speed.
+Choose Arcade Rush to race through twelve short puzzles. Choose Quick Blend on the home screen for an instant one-minute solo round with a pair of topics. Try alternating between them. For Fruits and Indian cities, Apple earns 1, Pune earns 2, Mumbai earns 1 and Mango earns 2.
 
-**Touch** — Hold gas on the right and slide your other thumb between the two arrows. The outer edges give full steering and the centre releases it.
+Open Name Them All to pick the topics yourself, change the clock to 30, 60 or 90 seconds, or play Classic. Select Play with friends there for a shared room. No account or nickname is required. The default sound setting is off. The site honours the device’s reduced motion setting.
 
-**Standard gamepad** — Choose Drive now. Use the left stick, right trigger for throttle, left trigger for brakes, A for boost, X for drift and Start for pause or resume. Button labels use the Xbox layout. Browser support and mappings vary.
+## Upgrade the online games
 
-**Speed effects** — Full adds peripheral streaks and changes the chase camera as speed increases. Select Subtle or Off to reduce movement. The default follows the browser’s reduced-motion preference on first use.
+1. In the Supabase project used by this arcade, enable anonymous sign-ins if needed. Run all of supabase.sql in the SQL editor between matches. This file installs a fresh database or upgrades the Name Them All schema included in the original ZIP. It preserves room tables and updates the supplied topic lists by title. Back up any custom edits to those lists first.
+2. The original URL and publishable key are still in supabase-config.js. If moving to a different project, change both values. Use only a publishable key in browser code.
+3. Publish the static files together over HTTPS. Include all HTML, CSS, JS, SVG, PNG, WebP and webmanifest files plus DICTIONARY-LICENSE.txt and TOPIC-LICENSES.txt. Keep sw.js alongside index.html. Keep SQL, tests and project notes outside the public site. The included .vercelignore excludes them from Vercel CLI uploads.
+4. Open the published URL in two separate browser profiles or devices. Choose Start a party or open a party game. Enter a nickname or leave it empty for a random guest name, then create a room. Share the invitation or eight-character code. Select a game in the host dropdown between rounds. The same code and scores work for all five games. The points are cumulative, so a strong Name Them All round may give more points than a win in another game.
 
-## Endless and Traffic
+The client loads Supabase JS from jsDelivr only for online play. It listens for room updates with a 2.5-second polling fallback. Disconnect leaves the browser session free to join another room. The original seat and score remain reserved for reconnecting with the same browser profile. To hand off before disconnecting, open Invite between rounds and select a player under New host, then Pass host. Refreshing the same tab attempts to restore the party. Disconnected players retain their seats, so start a new room if someone leaves permanently. New players joining Guess the Price, Imposter or Sketch Sprint should wait for the current round to finish.
 
-Endless is selected by default. Every 4.8 km the road loops seamlessly and the traffic pattern keeps changing. Amber turn signals warn of lane changes. Keep your three hearts through as many stretches as you can. For a fixed finish line, use Traffic.
+## Offline and mobile
 
-In either mode, pass within 2.85 m centre to centre without contact to start a combo. Another close pass within five seconds increases the bonus multiplier up to 5×. A hit breaks the combo. Open the review on the results screen to play back the last 12 seconds from above or scrub through them. Only positions, time, speed and lives are kept in memory.
+The HTTPS site registers a service worker for the static game files. After the first successful load, solo games work offline. A supported browser can install the app from its menu. On iOS use Add to Home Screen. The multiplayer games always require internet access.
 
+## Games
 
-Select Traffic in the garage and choose Light, Busy or Dense. Each new collision with a vehicle or barrier takes one heart. A sustained scrape counts once. The third hit ends the run. The radar straightens out the next 130 m of road. Your car is green and traffic is orange. Red warns of a vehicle in your path.
+- Sketch Sprint (2–8) gives one artist 90 seconds to illustrate a private word. Completed strokes sync to guessers. The first correct guess scores for both the artist and the guesser. The artist rotates each round.
+- Imposter (3–8) privately gives everyone except one player the same word. Submit a clue and vote once all clues arrive or in the final 30 seconds. The unique highest vote must identify the imposter for the group to score. Otherwise the imposter scores, except when no votes were cast. Individual ballots appear after the round.
+- Daily Wordle changes at midnight UTC (5:30 a.m. in India). The device saves daily guesses locally. Share grid copies a spoiler-free result. Restart returns to Free play and Daily puzzle resumes the saved game.
 
-Earn a point per metre, 50 for a clean pass and an extra 100–500 points plus 10 boost for a close pass. Each remaining life adds 500 points at the finish. V5 scores are separate by mode, car, route and density. Older Traffic scores stay in their original save slot.
+- Arcade Rush gives you 45 seconds and three hearts to answer twelve mixed challenges. Use the three choices or keys 1, 2 and 3. Leaving the game ends that run.
+- Rock Paper Scissors is first to three against Byte. A draw gives no point. In Lockout, both players must change their last move, including after a tie.
+- Tic-Tac-Toe supports two people sharing one device or a computer opponent. Fade gives each side three marks. Place a fourth on an empty square and the ringed mark disappears before checking the winning line. A 30-turn limit prevents endless games.
+- Number Guess offers seven attempts. Use the narrowing range to choose the next midpoint.
+- Memory Match offers four, six or eight illustrated pairs and tracks streaks.
+- Reaction Test measures three green signals and reports the median. Early taps require a retry. The best time stays for the browser session.
+- Quick Math adds an Expert mode, exact division, missing numbers, streaks and a review of mistakes.
+- Sketch Sprint includes three line widths. Erasing always uses the widest stroke.
+- Wordle uses a 6,515-word guess list including 882 possible solutions. Use the keyboard or tap letters. Invalid and repeat guesses cost no attempt. Green means correct position. Gold means the letter belongs elsewhere. Grey can also indicate an extra copy of a letter.
+- Wordle races give 2–8 players six guesses each and three minutes to solve the same word. The first correct answer received by the server wins a point. Timeouts and rounds in which everyone runs out of attempts award no point. The room shares progress counts, while each player sees their own board.
+- Name Them All supports solo play and rooms with 2–8 players. Its 107 packs contain 16,743 answer entries, with some overlap between topics. The 12 five-letter packs require exact spelling and the indicated initial. Other categories allow small typos. Topics are curated lists, so some valid real-world answers may be missing.
+- The host can pick the first topic or let everyone vote. The leading eligible vote wins. Ties are random. With no eligible votes the server chooses. Blend excludes five-letter challenges. If both packs contain the same answer or alias, the first pack takes priority.
+- Every new answer earns 1 point. Switching topics in Blend earns 2 instead. This is measured against your own last accepted answer. A duplicate or wrong guess leaves that chain intact. Each answer goes to its first claimant in multiplayer. Exact matches, aliases and simple plurals come first. A single added, missing, changed or swapped adjacent letter can count if one answer fits, both spellings have at least four characters and one has at least five. Short and ambiguous guesses require a closer match. Review missed answers is optional after each round.
 
-## Gate Rush
+## Development
 
-Gold gates score 350. Wider cyan gates score 150 and add 35 boost. Steer the centre of your car through the arch. One gate counts per row. A drift adds 150 points, or a boost adds 100. The multiplier reaches 2× at four consecutive gates and 3× at seven. Missing a row or making contact breaks the chain. Scores are saved separately by course and car.
+The offline topic data in topics.js mirrors the SQL seed. Derived terms come from WordNet 3.1, country-json, city-timezones and the game dictionary. Keep TOPIC-LICENSES.txt and DICTIONARY-LICENSE.txt with copies. The server checks online answers, bonus scoring and timer expiry. Local packs are readable in the browser, so this is for friendly play. Custom server-only topics can be selected randomly but need corresponding client entries to appear in pickers.
 
-Bronze requires 4,000 points, silver 8,500 and gold 13,800. Take the same route again to compare scores.
+The offline dictionary uses SCOWL data and additional game words. Keep DICTIONARY-LICENSE.txt with distributions. wordle-answers.txt lists the solution pool. Keep the browser constants and SQL seed in sync when editing it.
 
-## Rival sprint
-
-Use the Rivals button for Club, Pro (default) or Expert. Opponents plan passes and can spend boost on clear straights in Pro and Expert. Their pace accounts for car class and track conditions. Following a rival 6–22 m behind on the same line charges boost. The first clean pass on each rival awards 12 boost. In Time Attack the live ghost delta shows how far ahead or behind you are in seconds.
-
-## Handling and settings
-
-AWD cars launch faster, FWD cars turn more gently at speed and RWD cars rotate more in a drift. Braking pressure builds progressively. Steering assist offsets part of the pull on bends and helps recover from slides. Turn on Performance display for FPS, render scale and AI inference time.
-
-## Driving controls
-
-| Action | Keyboard | Default webcam controls |
-| --- | --- | --- |
-| Accelerate | W or up | Automatic in Assisted |
-| Steer | A / D or left / right | Tilt the wheel, keeping its centre steady |
-| Brake | S or down | Open either palm |
-| Drift | Hold Space while turning above 72 km/h | Optional sustained hard turn above 72 km/h |
-| Boost | Hold B or Shift | Extend one thumb from a fist |
-| Switch view | C | CAM button |
-| Pause | Esc | Pause button |
-| Restart | R | R |
-
-On a touchscreen, use the on-screen buttons. Landscape orientation gives you more room to steer.
-
-### Camera setup
-
-The first AI Wheel race offers a guided setup. Centre the wheel, steer left, steer right, open the palms and extend one thumb from a loose fist. Hold each pose until the next prompt. Return to centre to drive. The sequence is skippable. Open **Try gestures → Personalise wheel** to repeat it. Gesture thresholds and steering preferences are saved in this browser. No photos are stored.
-
-| Preset | Steering | Throttle | Brake | Boost |
-| --- | --- | --- | --- | --- |
-| Assisted | Tilt two hands | Automatic | Either palm | Thumb out |
-| Realistic | Tilt two hands | Move hands closer, pull back to coast | Either palm | Thumb out |
-| Classic | Tilt two hands | Grip | Both palms | Pinch |
-| One-handed | Move sideways | Grip | Open palm | Thumb out |
-
-Realistic estimates distance from the apparent size of your palms. Start with room to move forward and keep your wrists visible. This estimate can change as you rotate your palms. The thumb and pinch options override preset defaults. Open palm can be swapped with boost. Choose Keys or touch to control the pedals separately while steering with your hands.
-
-For quick changes of direction, keep the imaginary wheel shoulder-width apart. The filter responds faster to large movements and reversals. During a brief dropout the remaining hand can steer for up to 185 ms using the last known centre. A longer dropout brakes the car and triggers recalibration. Use Zero to recentre manually. L and R are mirrored grip readings. Stable indicates consistent detections. The practice preview reports steering percentage. During a run the speed display shows throttle and brake pressure.
-
-**Driver assists** lets you switch lane centring, collision warnings, emergency braking, corner speed control, slide recovery and camera auto drift independently. Automatic drift is off by default so quick evasive moves keep their grip. When enabled, hold a hard turn for 0.26 seconds above 72 km/h. Realistic also requires braking. Emergency braking responds to slower cars directly ahead and releases when steering away. These assists are game mechanics and may miss collisions.
-
-If tracking drops, the car brakes and then pauses for recalibration. Return to the garage to release the camera. Camera frames are processed locally using MediaPipe. The game does not record or upload video.
-
-## Courses and progression
-
-- **Pacific Coast** has dry roads and sweeping bends at sunset.
-- **Neon District** has rain, reduced grip and illuminated city streets.
-- **Alpine Fury** has snow, tight turns and the lowest grip of the three courses.
-
-- **Red Canyon** winds between sandstone mesas and desert cacti.
-- **Sakura Pass** climbs through flowering trees and vermilion gates.
-- **Ember Rift** crosses lava channels and basalt towers at night.
-
-Each course is 4.8 km long. Earn one star to advance to the next World Tour round. Rounds 3, 6 and 9 unlock the Solstice S, Pulse X and Spectre LM. Visit the **Workshop** to change paint, stripes, wheel colour and the rear wing. Spend level-up points on the engine, tyres and brakes, or reassign them to try another setup.
-
-Open **LV** to see your daily course, personal stats and 12 achievements. Progress, preferences and best runs are stored in the current browser and are specific to the site address. Clearing site data removes them.
-
-## Camera troubleshooting in 5.2
-
-Open the game directly in a current Chrome or Edge tab on HTTPS or localhost. Select AI Wheel. Allow camera access. The preview should appear before local hand tracking finishes loading. Keep the tab visible while it loads. A progress label shows the compressed model download. Compatibility mode runs detection on the main thread at a lower rate if the worker fails.
-
-- Permission blocked — check permissions for this specific site and your operating system.
-- Camera busy — close other tabs or apps using the same webcam.
-- Tracking unavailable — check the displayed asset name and redeploy the entire archive. Keep the .bin files unchanged. They contain the compressed model and WebAssembly runtime.
-- Retry restarts the camera and tracker without losing the current race. Choose keyboard or touch to proceed without video. The camera shuts off when you return to the garage.
-
-Performance and Balanced graphics modes lower rendering resolution during sustained slow frames. High retains its full configured resolution. Progress uses the V4 storage keys and stays on the same browser and site address.
-
-## Run locally
-
-Use a modern browser with WebGL enabled. From the folder containing index.html, start a local server with Python 3.
+For the local database and three-browser test, install Node 22 or newer and run from the project directory with Chrome or Chromium available.
 
 ```sh
-python -m http.server 8792 --bind 127.0.0.1
+npm install --no-save @electric-sql/pglite@0.6.3 playwright-core@1.66.1
+CHROME_PATH=/path/to/chromium node tests/local.mjs
+node tests/party.mjs
+node tests/blend.mjs
+CHROME_PATH=/path/to/chromium node tests/rooms.mjs
+CHROME_PATH=/path/to/chromium node tests/price.mjs
+CHROME_PATH=/path/to/chromium node tests/price-solo.mjs
+node tests/price-db.mjs
 ```
 
-Open [the local game](http://127.0.0.1:8792/). On systems where the Python command is python3, use that instead. For camera access, use localhost or HTTPS.
-
-## Deploy on Vercel
-
-Import this repository as a static project. Extract this web ZIP. Place all files side by side in the repository root with index.html and vercel.json, including the camera .bin files. There is no separate vision folder in this build. Choose the Other framework preset and leave the build command empty. No environment variables or database are needed for V5.2. Deploy to the same production domain and use the same browser to keep your existing profile. A different address or port has separate local storage. After deployment, test both Drive now and AI wheel on the production address.
-
-## Technology and credits
-
-The game uses JavaScript, Three.js, WebGL, Web Audio and MediaPipe Hand Landmarker. A Web Worker handles camera inference separately from the race loop.
-
-- [Three.js](https://threejs.org/) · [MIT license](THREE-LICENSE.txt)
-- [MediaPipe](https://github.com/google-ai-edge/mediapipe) · [Bundled license](VISION-LICENSE.txt)
+On Windows PowerShell set $env:CHROME_PATH to your browser executable path before running node tests/rooms.mjs. This test creates an in-memory PostgreSQL instance, simulates three authenticated users and routes browser RPC calls locally. It never modifies the hosted database.

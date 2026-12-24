@@ -3,6 +3,12 @@ const byId = (id) => document.getElementById(id);
 const choose = (id) => document.querySelector('.game-nav-item[data-game="' + id + '"]').click();
 const catalogue = [
   [
+    "price",
+    "Solo + party",
+    "#83e6cb",
+    '<path d="M10 32 40 4h33v35L41 71Z" fill="#ff9764"/><path d="M14 35 42 7h28v29L42 64Z" fill="#fff6d8"/><circle cx="61" cy="16" r="4" fill="#83e6cb"/><path d="M30 26h19M30 33h19M36 26c12 0 12 14-4 14l12 11M65 14Q88 1 81 28"/>',
+  ],
+  [
     "rush",
     "Solo · 45 seconds",
     "#d6bbff",
@@ -91,7 +97,7 @@ byId("filters").onclick = (e) => {
   for (const card of byId("cards").children) {
     card.hidden =
       e.target.textContent === "Party"
-        ? !["wordle", "nta", "draw", "spy"].includes(card.dataset.id)
+        ? !["wordle", "nta", "draw", "spy", "price"].includes(card.dataset.id)
         : e.target.textContent === "Solo"
           ? ["draw", "spy"].includes(card.dataset.id)
           : false;
@@ -218,8 +224,14 @@ function celebrate() {
     bit.animate(
       [
         { transform: "scale(.3)" },
-        { transform: "translate(" + dx * 0.74 + "px,-" + rise + "px) rotate(220deg)", offset: 0.42 },
-        { transform: "translate(" + dx + "px,160px) rotate(620deg)", opacity: 0 },
+        {
+          transform: "translate(" + dx * 0.74 + "px,-" + rise + "px) rotate(220deg)",
+          offset: 0.42,
+        },
+        {
+          transform: "translate(" + dx + "px,160px) rotate(620deg)",
+          opacity: 0,
+        },
       ],
       { duration: 860 + Math.random() * 550, easing: "ease-out" },
     ).onfinish = () => bit.remove();
