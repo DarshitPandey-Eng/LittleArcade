@@ -498,7 +498,7 @@
     ntaIntro.querySelector(".supporting-text").textContent = room
       ? "Use My party to return. Hosts can switch games between rounds."
       : "";
-    if (!room || activeGame() !== "price") priceGame.solo();
+    if (selectedGame === "price" && (!room || activeGame() !== "price")) priceGame.solo();
     if (!room) {
       summary.textContent = selectedGame === "wordle" ? "Solo · 6 guesses" : "Solo or 2–8 players";
       return;
@@ -680,9 +680,7 @@
       : "The host chooses when to begin. Each round has a new topic.";
     if (playing) {
       const left = deadline - performance.now();
-      if (extra()) partyView.votes(left);
-      if (activeGame() === "price") priceGame.clock(sec);
-      else (extra() ? byId("party-time") : isRace() ? raceClock : ntaTimer).textContent = formatTime(left);
+      ntaTimer.textContent = formatTime(left);
       ntaTimer.classList.toggle("is-low", left <= 10000);
       if (timerId === null) timerId = setInterval(tick, 250);
     } else {

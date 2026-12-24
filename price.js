@@ -7,20 +7,35 @@ const priceGame = (() => {
     g === t ? 100 : Math.max(0, 100 - Math.max(1, Math.round((100 * Math.abs(g - t)) / t)));
   let local,
     viewKey = "";
+  const sheets = [
+    "market.webp",
+    "goods.webp",
+    ...Array.from({ length: 12 }, (_, i) => "shelf" + i + ".webp"),
+  ];
+  const historyKey = "little-price-history-v6";
+  let history = [];
+  try {
+    const ids = JSON.parse(localStorage.getItem(historyKey));
+    if (Array.isArray(ids)) history = [...new Set(ids.filter((id) => Number.isInteger(id) && products[id]))];
+  } catch {}
+  function draw(deck) {
+    const recent = history.slice(-5);
+    if (history.length >= products.length) history = [];
+    const used = new Set(history);
+    const eligible = products.map((_, i) => i).filter((i) => !used.has(i) && !deck.includes(i));
+    const fresh = eligible.filter((i) => !recent.includes(i));
+    const pool = fresh.length ? fresh : eligible;
+    const varied = pool.filter((i) => !deck.some((prev) => prev >> 4 === i >> 4));
+    const choices = varied.length ? varied : pool;
+    const id = choices[Math.floor(Math.random() * choices.length)];
+    history.push(id);
+    try {
+      localStorage.setItem(historyKey, JSON.stringify(history));
+    } catch {}
+    return id;
+  }
   function reset() {
-    const pool = products.map((_, i) => i);
-    const deck = [];
-    for (const [min, max] of [
-      [0, 16],
-      [16, 24],
-      [24, 32],
-      [0, 32],
-      [0, 32],
-    ]) {
-      const choices = pool.filter((i) => i >= min && i < max && !deck.includes(i));
-      deck.push(choices[Math.floor(Math.random() * choices.length)]);
-    }
-    local = { deck, index: 0, bill: [] };
+    local = { deck: [], index: 0, bill: [] };
     viewKey = "";
     solo();
   }
@@ -30,6 +45,7 @@ const priceGame = (() => {
     const key = "solo-" + index + "-" + bill.length;
     if (viewKey === key) return;
     viewKey = key;
+    if (deck.length === index) deck.push(draw(deck));
     const item = products[deck[index]],
       entry = bill[index];
     const total = bill.reduce((sum, b) => sum + b.pts, 0);
@@ -99,8 +115,12 @@ const priceGame = (() => {
     root.append(b);
   }
   function render(id, step, total, guess, target, pts, online = false) {
-    const { name, qty, url } = products[id],
-      store = id < 16 ? "BigBasket" : id < 24 ? "IKEA India" : "Apple India";
+    const { name, qty, url, category } = products[id],
+      store = url.includes("bigbasket.com/")
+        ? "BigBasket"
+        : url.includes("ikea.com/")
+          ? "IKEA India"
+          : "Apple India";
     const diff = guess - target;
     const note =
       guess === null
@@ -115,8 +135,8 @@ const priceGame = (() => {
     <div class="price-top"><span>Item ${step} / 5</span><span id="price-clock"></span><span>${total} pts</span></div>
     <div class="price-track">${Array.from({ length: 5 }, (_, i) => '<i class="' + (i < step ? "filled" : "") + '"></i>').join("")}</div>
     <div class="price-ticket ${target ? "opened" : ""}">
-     <div class="price-picture" style="background-image:url(${id < 16 ? "market" : "goods"}.webp);background-position:${((id % 4) * 100) / 3}% ${(Math.floor((id % 16) / 4) * 100) / 3}%"></div>
-     <small>${store}</small><h3>${name}</h3><b>${qty}</b>
+     <div class="price-picture" style="background-image:url(${sheets[id >> 4]});background-position:${((id % 4) * 100) / 3}% ${(Math.floor((id % 16) / 4) * 100) / 3}%"></div>
+     <small>${category} · ${store}</small><h3>${name}</h3><b>${qty}</b>
     </div>
     ${
       target
@@ -138,20 +158,31 @@ const priceGame = (() => {
       const input = f.querySelector("input"),
         button = f.querySelector("button");
       if (button.disabled) return;
-      if (!/^[1-9][0-9]{0,5}$/.test(input.value.trim())) {
+      const raw = input.value.trim().replace(/^₹\s*/, "");
+      const valid = /^(?:[0-9]+|[1-9]\d{0,2},\d{3}|[1-9],\d{2},\d{3})$/.test(raw);
+      const rupees = Number(raw.replaceAll(",", ""));
+      if (!valid || rupees < 1 || rupees > 999999) {
         error.textContent = "Enter ₹1 to ₹9,99,999 in whole rupees.";
         return;
       }
       error.textContent = "";
       button.disabled = true;
+      f.dataset.busy = "true";
       input.disabled = true;
       try {
-        await send(Number(input.value));
+        await send(rupees);
+        if (f.isConnected) {
+          button.textContent = "Locked";
+          f.dataset.sent = "true";
+        }
       } catch (err) {
         if (f.isConnected) error.textContent = err.message;
       } finally {
-        button.disabled = false;
-        input.disabled = false;
+        delete f.dataset.busy;
+        if (!f.dataset.sent) {
+          button.disabled = false;
+          input.disabled = false;
+        }
       }
     };
   }
@@ -162,6 +193,11 @@ const priceGame = (() => {
     const locked = s.locked?.includes(me);
     // Other players locking in must never replace a focused input.
     const key = [snap.id, s.round, s.phase, is_host, players.length, locked].join("/");
+    if (s.phase !== "lobby" && !products[s.seen?.at(-1)]) {
+      root.textContent = "This room uses a newer catalog. Reload the site to get the latest items.";
+      viewKey = "";
+      return;
+    }
     if (key !== viewKey) {
       viewKey = key;
       error.textContent = "";
@@ -213,6 +249,10 @@ const priceGame = (() => {
     if (!t) return;
     t.textContent = Math.max(0, sec) + "s";
     t.classList.toggle("urgent", sec <= 5);
+    const f = byId("price-form");
+    if (f && !f.dataset.sent && !f.dataset.busy) {
+      for (const el of f.elements) el.disabled = sec <= 0;
+    }
   }
   return { reset, solo, online, clock };
 })();

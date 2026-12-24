@@ -1,5 +1,5 @@
 // Cache only the public app shell. Room requests always use the network.
-const key = "little-arcade-v5.0.0";
+const key = "little-arcade-v6.0.0";
 const assets = [
   "index.html",
   "style.css",
@@ -12,6 +12,19 @@ const assets = [
   "price.js",
   "market.webp",
   "goods.webp",
+  "shelf0.webp",
+  "shelf1.webp",
+  "shelf2.webp",
+  "shelf3.webp",
+  "shelf4.webp",
+  "shelf5.webp",
+  "shelf6.webp",
+  "shelf7.webp",
+  "shelf8.webp",
+  "shelf9.webp",
+  "shelf10.webp",
+  "shelf11.webp",
+
   "mix.js",
   "topics.js",
   "mix.css",

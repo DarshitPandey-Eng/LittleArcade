@@ -1,18 +1,18 @@
-# Little Arcade 5.0
+# Little Arcade 6.0
 
 Open index.html to play locally. Choose All, Solo or Party. The logo returns to the library and the speaker opens sound and volume controls. The site uses plain HTML, CSS and JavaScript. On smaller screens, tap Games to switch games and How to play for the rules.
 
-## Upgrading from 4.0
+## Upgrading from v4 or v5
 
-For existing v4 rooms, run UPDATE_PRICE.sql once in the Supabase SQL editor between matches. This adds Guess the Price without replacing topics. For a new setup use supabase.sql instead. Publish the static files together, including goods.webp, market.webp, products.js, price.js, price.css and sw.js. Close old tabs and reload after deploying. Solo play works without SQL.
+For existing v4 or v5 rooms, run UPDATE_PRICE.sql once in the Supabase SQL editor between matches. This installs all 224 product prices and the new room rotation without replacing topics. For a new setup use supabase.sql instead. Publish the static files together, including all 14 WebP image sheets, products.js, price.js, price.css and sw.js. Close old tabs and reload after deploying. Solo play works without SQL.
 
 ## Guess the Price
 
-Guess five whole-rupee prices. Each match starts with groceries, home goods and tech, then two surprises. Reference prices are fixed Indian store snapshots rounded to whole rupees. Each reveal links to the source. Photos are illustrative, so use the printed quantity. Prices vary by location and date.
+Guess five whole-rupee prices. The game rotates through 224 illustrated listings, favouring different categories within a match. Solo history stays in this browser when storage is enabled. Rooms track their own history while playing Guess the Price. Switching party games starts a fresh rotation. A new cycle begins once all items have been shown. Reference prices are fixed Indian store snapshots rounded to whole rupees. Each reveal links to the source. Photos are illustrative, so use the printed quantity. Prices vary by location and date.
 
 Solo is untimed. In rooms, 2–8 friends have 20 seconds per item. Guesses stay private until everyone locks or the clock expires. The host advances. No response earns zero. Each guess earns 100 minus the rounded percentage error, with zero as the minimum and 100 reserved for exact matches. The match winner has the highest score out of 500. The top positive score per item also earns one shared arcade point, including ties.
 
-This is a casual game. Solo answers ship in products.js and a determined player could look them up. The server calculates room scores and enforces one submission per person. When refreshing data, keep product positions, image cells and SQL price_items IDs aligned. Update both SQL files and bump the service worker cache version.
+This is a casual game. Solo answers ship in products.js and a determined player could look them up. The server calculates room scores and enforces one submission per person. The catalog uses a zero-based product ID. Each block of 16 maps to a 4 × 4 image sheet. Keep product positions, image cells, SQL price_items IDs and the rotation size aligned. Update both SQL files and bump the service worker cache version.
 
 ## Quick start
 
