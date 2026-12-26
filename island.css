@@ -1,0 +1,871 @@
+/* The world map and each playfield share a single local scene atlas. */
+.port,
+#games .game-stage:before,
+#games .arena:before,
+#games #reaction-pad:before,
+#games .party-intro:before,
+#games .rush-box:before,
+#games #math-equation:before,
+#games .radar:before,
+#games .price-ticket:before {
+  background-image: url(isles.webp);
+  background-size: 408% 306%;
+  background-position: calc(0.325% + var(--x) * 0.9935) calc(0.485% + var(--y) * 0.9903);
+  image-rendering: pixelated;
+}
+#cards .cover {
+  aspect-ratio: 1.64;
+}
+#cards .port {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1.5;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: scale 0.25s;
+  transform-origin: 50% 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #cards .tile:hover .port {
+    scale: 1.07;
+  }
+}
+#cards small {
+  font-size: 10px;
+  letter-spacing: 0.45px;
+}
+#cards [data-stars],
+#pass-open,
+#stamp,
+#ports b {
+  color: #ffda79;
+  background: #101229eb;
+  letter-spacing: 1px;
+  border-radius: 7px;
+  white-space: nowrap;
+  font: 700 15px var(--mono);
+}
+#cards [data-stars] {
+  position: absolute;
+  bottom: 9px;
+  left: 10px;
+  padding: 3px 7px;
+}
+#pass-open,
+#stamp {
+  border: 1px solid #ffd88255;
+  line-height: 1;
+  padding: 10px 13px;
+  font-size: 14px;
+}
+#passport {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 24px;
+  border-radius: 18px;
+  width: min(92vw, 690px);
+  max-height: 85dvh;
+}
+#passport::backdrop {
+  background: #050818cc;
+}
+#passport h2 {
+  margin: 0;
+}
+#passport p {
+  font-size: 14px;
+  color: var(--muted-strong);
+}
+#pass-close {
+  float: right;
+  border: none;
+  background: var(--surface-soft);
+  border-radius: 8px;
+  font-size: 22px;
+  color: var(--ink);
+  width: 35px;
+  height: 35px;
+}
+#ports {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#ports button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: var(--page);
+  padding: 7px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: bold;
+  font-size: 14px;
+}
+#ports button:hover {
+  border-color: var(--accent);
+}
+#ports i {
+  width: 64px;
+  aspect-ratio: 1.5;
+  flex: none;
+  border-radius: 5px;
+}
+#ports small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+#ports b {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 4px;
+}
+#games .game-card-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0c1021;
+  padding: 22px 28px;
+  min-height: 116px;
+}
+.banner {
+  position: absolute;
+  right: 0;
+  width: 75%;
+  aspect-ratio: 1.8;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: -2;
+}
+#games .game-card-header:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #0c1021 23%, #0c1021d9 35%, #0c102100 78%);
+}
+#island-name {
+  color: var(--paint);
+  font: 700 13px var(--mono);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+#game-category {
+  display: none;
+}
+#game-heading {
+  text-shadow: 0 2px 4px #050919;
+}
+#voyage {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 8px 24px;
+  background: #10152b;
+  color: #fffbeb;
+  font: 700 13px var(--mono);
+  border-bottom: 1px solid var(--border);
+}
+#stamp {
+  padding: 6px 10px;
+  font-size: 17px;
+  letter-spacing: 2px;
+}
+.wake {
+  flex: 1;
+  min-width: 24px;
+  position: relative;
+  height: 5px;
+  background: linear-gradient(to right, var(--paint) var(--progress), #303d60 var(--progress));
+  border-radius: 6px;
+  margin: 0 10px;
+}
+.wake i {
+  position: absolute;
+  left: var(--progress);
+  top: 50%;
+  transform: translate(-50%, -56%);
+  width: 21px;
+  height: 17px;
+  background: linear-gradient(90deg, #fff3b5 52%, #ff8f75 52%);
+  clip-path: polygon(
+    48% 0,
+    48% 67%,
+    54% 67%,
+    54% 17%,
+    90% 68%,
+    54% 68%,
+    54% 76%,
+    100% 76%,
+    80% 100%,
+    17% 100%,
+    0 76%,
+    48% 76%,
+    48% 68%,
+    8% 68%
+  );
+  transition: left 0.4s;
+}
+#voyage.landed {
+  color: #ffda79;
+}
+#games .game-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--surface);
+}
+#games .game-stage:before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -2;
+  opacity: 0.16;
+}
+#games .game-stage:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent, var(--surface) 90%);
+}
+#games .extra,
+#bottle,
+.back-modes {
+  display: block;
+  margin: 0 auto 12px;
+  max-width: 100%;
+  border-radius: 8px;
+  padding: 9px 15px;
+  min-height: 36px;
+  background: var(--surface-subtle);
+  color: var(--game-ink);
+  border: 1px solid var(--border);
+  font: 700 13px var(--mono);
+}
+#games .extra[aria-pressed="true"],
+#games .extra:hover:enabled,
+#bottle:hover {
+  color: #131a31;
+  background: var(--paint);
+}
+#games .extra:disabled,
+#bottle:disabled {
+  opacity: 1;
+}
+#games .switches {
+  margin-bottom: 10px;
+}
+#games .prize {
+  margin-top: 16px;
+  border: 2px solid #ffd877;
+  background: linear-gradient(130deg, #fff1c8, #ffe99d);
+  box-shadow: 0 3px 0 #b56145;
+}
+#games .prize.silver {
+  border-color: #b1bddd;
+  background: #dae4fa;
+  box-shadow: 0 3px #67799d;
+}
+#games .price-ticket,
+#games .arena,
+#games #reaction-pad,
+#games .rush-box,
+#games .radar,
+#games #math-equation {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+#games .price-ticket:before,
+#games .arena:before,
+#games #reaction-pad:before,
+#games .rush-box:before,
+#games .radar:before,
+#games #math-equation:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.32;
+  mask-image: none;
+}
+#games .price-ticket:before {
+  opacity: 0.8;
+  mask-image:
+    linear-gradient(90deg, black, transparent 30% 70%, black), linear-gradient(black, transparent 20%);
+  mask-composite: intersect;
+}
+#games .price-ticket {
+  border-color: #5da68e;
+}
+#games .price-inner .extra {
+  margin: 0 auto 10px;
+}
+#games #ttt-board {
+  gap: 8px;
+}
+#games #ttt-board .ttt-cell[data-n="0"] {
+  background: repeating-linear-gradient(#efb879 0 21%, #b5744d 21% 25%);
+  border: 3px solid #7c492d;
+  box-shadow:
+    0 4px #493145,
+    inset 0 0 0 3px #ffdc9b;
+}
+#games #ttt-board .ttt-cell[data-n="0"]:hover {
+  filter: brightness(1.15);
+}
+#games #ttt-board .ttt-cell.winning-cell {
+  background: #84fcdc;
+  border-color: #108069;
+  box-shadow: 0 0 0 3px #ffdf7f;
+}
+#games #ttt-board .ttt-cell svg {
+  stroke-linecap: square;
+}
+#games #ttt-board .ttt-cell.player-o svg {
+  stroke: #e95742;
+}
+#games #ttt-tally {
+  margin: 2px 0 9px;
+}
+#games #memory-grid i:first-child {
+  background: linear-gradient(145deg, #007993, #0b214c);
+  border-color: #64e6ce;
+  box-shadow: 0 3px #143963;
+}
+#games #memory-grid .matched i:last-child {
+  background: #89f7db;
+}
+#games #memory-grid i:last-child {
+  background: #fff1c6;
+}
+#games #reaction-pad:is([data-state="idle"], [data-state="result"]) {
+  background: #051933;
+  color: #fff;
+  text-shadow: 0 2px 4px #0b1029;
+}
+#games #reaction-pad:is([data-state="idle"], [data-state="result"]):before {
+  opacity: 0.74;
+}
+#games #reaction-pad[data-state="go"] {
+  background: #087642;
+}
+#games #reaction-pad[data-state="go"]:before,
+#games #reaction-pad[data-state="waiting"]:before {
+  opacity: 0.08;
+}
+#games #reaction-pad.decoy {
+  background: #bc491a;
+}
+#games .radar,
+#games .rush-box,
+#games #math-equation {
+  background: #0c1230;
+  color: white;
+  text-shadow: 0 2px 4px #080e25;
+}
+#games .rush-box:before,
+#games #math-equation:before {
+  opacity: 0.58;
+}
+#games #math-equation {
+  padding: 38px 4px;
+  border: 2px solid #f598c7;
+}
+#games #math-equation:before {
+  mask-image: linear-gradient(90deg, #000, #0005 38% 62%, #000);
+}
+#games .radar {
+  padding: 12px 16px;
+}
+#scope {
+  display: none;
+}
+#depth-map {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  margin: 6px auto 12px;
+}
+#depth-map i {
+  height: 10px;
+  border-radius: 2px;
+  background: #0d162c;
+  border: 1px solid #405277;
+}
+#depth-map .live {
+  background: #61e0f1;
+  border-color: #adf3ff;
+  box-shadow: 0 0 6px #77dbff44;
+}
+#games #range i {
+  background: var(--paint);
+}
+#games #scan {
+  margin: 12px auto 2px;
+}
+#games .arena {
+  background: #0b1329;
+}
+#games .arena:before {
+  opacity: 0.85;
+}
+#games .duel-score small {
+  background: #131830ee;
+  padding: 6px;
+  color: white;
+  border-radius: 6px;
+}
+#games .duel-score div {
+  background: #fffcf0;
+}
+#games .fighters > div {
+  background: #fcf5dbbd;
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+#games .arena .fighters svg {
+  width: 82%;
+}
+#games #modes {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#games #modes button {
+  padding: 8px 12px;
+}
+#bottle {
+  margin-top: 8px;
+}
+#lantern {
+  font: 700 13px var(--mono);
+  background: #28213a;
+  color: #ffd779;
+  border-radius: 7px;
+  padding: 10px;
+  margin: 0 auto 10px;
+  text-align: center;
+}
+#games .party-intro:before {
+  width: min(100%, 285px);
+  aspect-ratio: 1.5;
+}
+.at-sea {
+  display: none;
+}
+#games .extra.solo-entry {
+  margin: 14px auto;
+}
+.shore-solo {
+  margin: auto;
+  text-align: center;
+  width: min(100%, 480px);
+}
+.shore-solo h3 {
+  font-size: 24px;
+  margin: 0;
+}
+.shore-solo p {
+  font-size: 14px;
+  color: var(--muted-strong);
+  margin: 10px auto 18px;
+}
+.back-modes {
+  margin: 18px auto 0;
+  border: none;
+}
+.postcard {
+  display: grid;
+  grid-template-columns: 1fr 2.2fr;
+  gap: 16px;
+  align-items: center;
+}
+.reference,
+.paintbox {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border: 3px solid #10142d;
+  background: #263451;
+  gap: 1px;
+  box-shadow: 0 4px #08112955;
+}
+.reference i,
+.pixel-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: #14213b;
+  touch-action: manipulation;
+}
+.reference i.ink,
+.pixel-cell.ink {
+  background: #ffbc69;
+  box-shadow: inset 0 -2px #f48357;
+}
+.pixel-cell:hover {
+  outline: 1px solid var(--paint);
+}
+.suspects {
+  display: grid;
+  gap: 9px;
+}
+.suspect {
+  display: grid;
+  grid-template-columns: 65px 1fr 42px;
+  gap: 6px;
+  padding: 14px 11px;
+  align-items: center;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+.suspect b {
+  color: var(--game-ink);
+}
+.suspect small {
+  text-align: right;
+  font-family: var(--mono);
+}
+.suspect:hover,
+.suspect.liar {
+  background: var(--tone);
+  border-color: var(--game-ink);
+}
+.suspect.honest small {
+  color: var(--green);
+}
+@media (max-width: 760px) {
+  #games .game-card-header {
+    padding: 12px 14px;
+    min-height: 85px;
+  }
+  #island-name {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  #voyage {
+    padding: 7px 12px;
+    font-size: 11px;
+    gap: 8px;
+  }
+  #stamp {
+    font-size: 14px;
+    padding: 6px;
+    letter-spacing: 1px;
+  }
+  #pass-open {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #ports {
+    grid-template-columns: 1fr;
+  }
+  #passport {
+    padding: 15px;
+  }
+  #games .extra,
+  #bottle {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  #games #modes button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #games .price-picture {
+    height: clamp(105px, 17vh, 150px);
+  }
+  #games .price-ticket.opened .price-picture {
+    height: 78px;
+  }
+  #games .party-intro:before {
+    width: 210px;
+  }
+}
+@media (max-width: 560px) {
+  body:not(.browse) #pass-open {
+    display: none;
+  }
+  body.browse .wordmark span {
+    display: none;
+  }
+  #games .game-card-header {
+    min-height: 80px;
+  }
+  #games .game-card-header:after {
+    background: linear-gradient(90deg, #0c1021 23%, #0c1021ad 48%, transparent 90%);
+  }
+  #cards small {
+    font-size: 9px;
+    line-height: 1.5;
+  }
+  #cards .cover {
+    aspect-ratio: 1.45;
+  }
+  #cards [data-stars] {
+    font-size: 12px;
+    bottom: 5px;
+    left: 5px;
+  }
+  .postcard {
+    grid-template-columns: 1fr;
+  }
+  .reference {
+    width: 104px;
+    margin: auto;
+  }
+  .paintbox {
+    width: min(100%, 295px);
+    margin: auto;
+  }
+  .suspect {
+    grid-template-columns: 47px 1fr 32px;
+    font-size: 13px;
+  }
+  #games #wordle .wordle-board {
+    width: clamp(146px, calc((100dvh - 534px) * 0.8), 240px);
+  }
+}
+@media (max-width: 359px) {
+  #voyage {
+    gap: 4px;
+  }
+  #pass-open {
+    padding: 9px 6px;
+  }
+  .wake {
+    display: none;
+  }
+  #stamp {
+    margin-left: auto;
+  }
+  #games .switches button {
+    padding: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wake i {
+    transition: none;
+  }
+}
+#games .fighters > div {
+  padding: 4px;
+}
+#games #moves svg,
+#games .fighters svg,
+.reaction-symbol svg,
+#games #memory-grid svg,
+.rush-box svg {
+  filter: drop-shadow(0 3px 0 #15215159);
+}
+#games #reaction-pad .reaction-symbol {
+  filter: drop-shadow(0 3px 3px #111633);
+}
+#games #reaction-pad-heading,
+#games #reaction-pad-caption,
+#games #rush-prompt {
+  background: #0b1329d9;
+  color: white;
+  border-radius: 6px;
+  padding: 4px 10px;
+  width: fit-content;
+  margin: 4px auto;
+}
+#games .game-stage:before {
+  opacity: 0.12;
+}
+#games #rush-art {
+  color: white;
+  text-shadow: 0 2px 4px #111633;
+}
+#games .arena:before {
+  opacity: 0.6;
+}
+#games #math-equation {
+  font-weight: bold;
+  text-shadow:
+    0 3px 0 #10132d,
+    0 0 8px #10132d;
+}
+#games #trail b {
+  background: #192140;
+  color: #fff;
+}
+#games #ttt-board .ttt-cell.winning-cell[data-n="0"] {
+  background: #76ffcf;
+  border-color: #147a65;
+}
+#games .extra:focus-visible,
+#games button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+#games .game-view .prize svg {
+  flex: none;
+}
+@media (max-width: 359px) {
+  #games .duel-score small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+#beacons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0 auto 14px;
+}
+#beacons i {
+  height: 8px;
+  flex: 1;
+  background: var(--border);
+  border-radius: 2px;
+}
+#beacons i:nth-child(4n) {
+  height: 13px;
+  border: 1px solid #c89132;
+}
+#beacons i:nth-child(4),
+#beacons i:nth-child(8) {
+  margin-right: 8px;
+}
+#beacons .lit {
+  background: #ffcd60;
+  box-shadow: 0 0 8px #ffb45477;
+}
+#math-meter {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+#train-line {
+  height: 25px;
+  width: calc(100% - 12px);
+  position: relative;
+  margin: 4px auto 12px;
+  border-bottom: 3px solid var(--muted);
+  background: repeating-linear-gradient(90deg, var(--muted) 0 3px, transparent 3px 10px) bottom left/100% 5px
+    no-repeat;
+}
+#train-line i {
+  position: absolute;
+  bottom: 7px;
+  left: var(--station);
+  transform: translateX(calc(0% - var(--station)));
+  width: 28px;
+  height: 14px;
+  background: #ff8869;
+  clip-path: polygon(0 0, 46% 0, 46% 40%, 76% 40%, 76% 0, 94% 0, 94% 40%, 100% 40%, 100% 100%, 0 100%);
+}
+#train-line i:after {
+  content: "";
+  position: absolute;
+  inset: 3px auto auto 4px;
+  background: #182443;
+  width: 6px;
+  height: 5px;
+}
+#train-line:after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  height: 3px;
+  width: var(--station);
+  background: #ff8769;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #train-line i {
+    transition:
+      left 0.42s,
+      transform 0.42s;
+  }
+  #train-line:after {
+    transition: width 0.42s;
+  }
+}
+#voyage.landed #voyage-label {
+  font-size: 12px;
+}
+@media (max-width: 430px) {
+  #voyage.landed .wake {
+    display: none;
+  }
+  #voyage.landed #stamp {
+    margin-left: auto;
+  }
+}
+/* Keep the keyboard reachable on short phones while preserving large tap targets. */
+@media (max-width: 760px) and (max-height: 810px) {
+  #games:has(#wordle:not([hidden])) .game-card-header {
+    padding: 6px 12px;
+    min-height: 54px;
+  }
+  #games:has(#wordle:not([hidden])) #voyage {
+    padding: 3px 10px;
+  }
+  #games:has(#wordle:not([hidden])) #multiplayer-bar {
+    min-height: 36px;
+    padding: 3px 10px;
+  }
+  #games .game-stage:has(#wordle:not([hidden])) {
+    padding-block: 5px;
+  }
+  #games #wordle .game-description {
+    display: none;
+  }
+  #games #wordle #modes {
+    margin: 0 auto 4px;
+    padding: 2px;
+  }
+  #games #wordle #modes button {
+    padding: 6px 8px;
+  }
+  #games #wordle #bottle {
+    padding: 3px 9px;
+    min-height: 27px;
+    margin: 2px auto 5px;
+  }
+  #games #wordle .wordle-board {
+    width: clamp(134px, calc((100dvh - 475px) * 0.79), 218px);
+    margin-block: 3px;
+  }
+  #games #wordle-status {
+    margin-block: 4px;
+  }
+  #games #keys {
+    margin-top: 4px;
+  }
+  #games #keys button {
+    height: clamp(34px, 5.8dvh, 44px);
+  }
+  #games .shore-solo h3 {
+    font-size: 20px;
+  }
+  #games .shore-solo p {
+    margin: 6px auto 10px;
+  }
+  #games .reference {
+    width: 80px;
+  }
+  #games .postcard {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) and (max-height: 670px) {
+  body:has(#wordle:not([hidden])):not(.browse) .site-header {
+    height: 44px;
+  }
+  #games #wordle #keys button {
+    height: 34px;
+  }
+}

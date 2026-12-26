@@ -1,4 +1,28 @@
-# Little Arcade 6.0
+# Little Arcade 8.0
+
+## Island passport
+
+Tap the star counter on the home screen to travel to an island. On a game screen, tap the three stars for its goals. You can earn all 36 stars playing solo. Best results are saved locally when browser storage is available. Opening a different file or changing browsers may start a separate passport.
+
+Include all the static assets with the deployment, especially isles.webp, voyage.js, island.js, island.css and sw.js. No database migration is needed from v6 or v7. The source tests use a local database and mock the multiplayer transport. Verify your own Supabase deployment before inviting players.
+
+## Island challenges
+
+- Sunset Market gives you two merchant appraisals per solo shopping trip.
+- Storm Beacon repairs a missing heart after every four successful challenges.
+- Bottle Post has a Coastal word pool and optional bottle clues.
+- Painter’s Cove has twelve solo pixel postcards. Copy the lit squares and tap again to erase.
+- Ghost Ship generates three solo logic cases. Only the thief lies. Each case has one verified solution.
+- Lantern Bay adds one solo point for each of the first three answers with at least six letters or digits.
+- Raft Crossing includes a three-board puzzle run. Find an immediate winning move on each board.
+- Shell Reef swaps the two missed cards in Drift.
+- Breaker Beach adds a false orange signal in Double Wave. Wait for green.
+- Crab Clash has Mirror mode. Byte starts with Rock and then counters your previous move.
+- Sunken Vault offers one sonar scan per round. Only depths matching the scan are accepted.
+- Coral Express carries the answer to the next station in Cargo mode.
+
+
+Upgrading from v6 needs no database changes. Include coast.js, coast.css, art.webp and pier.webp in the deployment. Saved favourites are local to this browser when storage is available. The default theme is dusk. Use the sun to switch to daylight.
 
 Open index.html to play locally. Choose All, Solo or Party. The logo returns to the library and the speaker opens sound and volume controls. The site uses plain HTML, CSS and JavaScript. On smaller screens, tap Games to switch games and How to play for the rules.
 
@@ -16,7 +40,7 @@ This is a casual game. Solo answers ship in products.js and a determined player 
 
 ## Quick start
 
-Choose Arcade Rush to race through twelve short puzzles. Choose Quick Blend on the home screen for an instant one-minute solo round with a pair of topics. Try alternating between them. For Fruits and Indian cities, Apple earns 1, Pune earns 2, Mumbai earns 1 and Mango earns 2.
+Choose Arcade Rush to race through twelve short puzzles. Choose Quick Blend on the home screen for an instant one-minute solo round with a pair of topics. Try alternating between them. For Fruits and Indian cities, Apple earns 1, Pune earns 2, Mumbai earns 2 including the solo lantern bonus and Mango earns 2.
 
 Open Name Them All to pick the topics yourself, change the clock to 30, 60 or 90 seconds, or play Classic. Select Play with friends there for a shared room. No account or nickname is required. The default sound setting is off. The site honours the device’s reduced motion setting.
 
@@ -63,6 +87,7 @@ For the local database and three-browser test, install Node 22 or newer and run 
 
 ```sh
 npm install --no-save @electric-sql/pglite@0.6.3 playwright-core@1.66.1
+CHROME_PATH=/path/to/chromium node tests/voyage.mjs
 CHROME_PATH=/path/to/chromium node tests/local.mjs
 node tests/party.mjs
 node tests/blend.mjs

@@ -161,6 +161,7 @@ const partyView = (() => {
     const key = room.id + "/" + s.round;
     if (key !== roundKey) {
       roundKey = key;
+      voyage.track(s.game,0,1,spy?"Find the stowaway":"Paint the secret");
       msg.textContent = input.value = "";
       stroke = null;
       el("votes").replaceChildren();
@@ -196,6 +197,8 @@ const partyView = (() => {
     }
     screen.classList.toggle("final-round", end);
     if (end) {
+      const scored=s.players.find(p=>p.id===room.me)?.round_score;
+      voyage.finish(s.game,scored?3:1,scored?"Party point":"Round complete");
       const winners = s.players.filter((p) => p.round_score).map((p) => p.name);
       hint.textContent =
         (spy ? name(s.actor) + " was the imposter. " : "") +

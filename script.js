@@ -156,7 +156,7 @@ try {
   /* local storage may be unavailable */
 }
 const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-setTheme(savedTheme === "dark" || (savedTheme !== "light" && prefersDark) ? "dark" : "light");
+setTheme(savedTheme !== "light" ? "dark" : "light");
 
 function setTheme(theme) {
   const dark = theme === "dark";
@@ -164,7 +164,7 @@ function setTheme(theme) {
   themeButton.setAttribute("aria-pressed", String(dark));
   themeButton.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
   themeLabel.textContent = dark ? "Light mode" : "Dark mode";
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0d0e10" : "#f5f5f7");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0d1124" : "#f6f3eb");
 }
 themeButton.addEventListener("click", function () {
   const newTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -181,7 +181,7 @@ document.getElementById("restart-button").onclick = () => {
     window.arcadeOnline.restart();
     return;
   }
-  if (selectedGame === "wordle") restartWordle();
+  if (selectedGame === "wordle") { if (document.querySelector("#sea-mode").getAttribute("aria-pressed")==="true") document.querySelector("#sea-mode").click(); else restartWordle(); }
   else if (selectedGame === "nta") restartNta();
   else if (selectedGame === "price") priceGame.reset();
   else localGames.reset(selectedGame);
@@ -1207,6 +1207,9 @@ function paintBoard(animate = false) {
 }
 let dailyKey = "";
 function restartWordle() {
+  voyage.track("wordle",0,6);
+  document.querySelector("#sea-mode").setAttribute("aria-pressed","false");
+  document.querySelector("#bottle").hidden = true;
   document.querySelector("#wordle").classList.remove("solved");
   dailyKey = "";
   document.querySelector("#daily").setAttribute("aria-pressed", "false");
@@ -1275,6 +1278,8 @@ async function typeKey(k) {
         ? "The word was " + wordAnswer
         : "Guess " + (wordGuesses.length + 1) + " of 6";
   if (dailyKey) saveDaily();
+  if (!wordDone) voyage.track("wordle",wordGuesses.length,6,"Message • "+(6-wordGuesses.length)+" guesses left");
+  else voyage.finish("wordle",guess===wordAnswer?Math.min(3,7-wordGuesses.length):0,guess===wordAnswer?"Message decoded":"Lost at sea");
   if (wordDone) {
     keys.hidden = true;
     document.querySelector("#share-grid").hidden = false;
@@ -1291,6 +1296,7 @@ async function typeKey(k) {
   }
 }
 function syncRace(snap) {
+  document.getElementById("bottle").hidden=true;
   document.getElementById("wordle").classList.remove("solved");
   const s = snap.state,
     round = snap.id + "/" + s.round,
@@ -1312,6 +1318,8 @@ function syncRace(snap) {
   document.querySelector("#race").hidden = false;
   document.querySelector(".wordle-wrap").hidden = s.phase === "lobby";
   const winner = s.players.find((p) => p.round_score);
+  if(finished) voyage.finish("wordle",winner?.id===snap.me?Math.min(3,7-board.length):0,winner?.id===snap.me?"Race won":"Race complete");
+  else voyage.track("wordle",board.length,6,"Word race • "+board.length+"/6");
   if (finished) {
     draft = "";
     paintDraft();

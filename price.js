@@ -35,7 +35,7 @@ const priceGame = (() => {
     return id;
   }
   function reset() {
-    local = { deck: [], index: 0, bill: [] };
+    local = { deck: [], index: 0, bill: [], scans:new Set() };
     viewKey = "";
     solo();
   }
@@ -50,7 +50,22 @@ const priceGame = (() => {
       entry = bill[index];
     const total = bill.reduce((sum, b) => sum + b.pts, 0);
     render(deck[index], index + 1, total, entry?.guess, entry && item.price, entry?.pts);
+    voyage.track("price",bill.length,5,"Market • "+bill.length+"/5 deliveries");
     if (!entry) {
+      const hint=document.createElement("button");
+      hint.className="extra";
+      hint.textContent="Ask the merchant · "+(2-local.scans.size)+" left";
+      hint.disabled=local.scans.size>=2;
+      const reveal=()=>{
+        local.scans.add(index);
+        const step=10**Math.floor(Math.log10(item.price));
+        const low=Math.floor(item.price/step)*step;
+        hint.textContent="Price range • "+money(low)+" – "+money(low+step-1);
+        hint.disabled=true;
+      };
+      if(local.scans.has(index)) reveal();
+      hint.onclick=reveal;
+      root.append(hint);
       form((guess) => {
         const pts = points(guess, item.price);
         bill.push({ guess, pts });
@@ -59,6 +74,7 @@ const priceGame = (() => {
       });
     } else {
       if (index === 4) {
+        voyage.finish("price",+(total>=150)+(total>=300)+(total>=420),total+" points");
         heading("Your receipt · " + total + " / 500");
         bill.forEach((e, i) =>
           row(products[deck[i]].name, money(e.guess) + " → " + money(products[deck[i]].price), "+" + e.pts),
@@ -202,6 +218,7 @@ const priceGame = (() => {
       viewKey = key;
       error.textContent = "";
       if (s.phase === "lobby") {
+        voyage.track("price",0,5,"Market • Party lobby");
         root.innerHTML =
           '<div class="price-ticket"><strong class="price-tag">₹?</strong><h3>Five price tags</h3><b>20 seconds each · Closest wins more points</b></div>';
         players.forEach((p) => row(p.name, p.id === me ? "You" : "Ready"));
@@ -209,6 +226,9 @@ const priceGame = (() => {
         return;
       }
       const step = s.seen.length;
+      const points=player.match_points||0;
+      if(step===5&&s.phase==="finished")voyage.finish("price",+(points>=150)+(points>=300)+(points>=420),points+" points");
+      else voyage.track("price",step-Number(s.phase==="playing"),5,"Party delivery "+step+"/5");
       render(
         s.seen[step - 1],
         step,

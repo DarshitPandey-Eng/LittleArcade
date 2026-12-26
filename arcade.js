@@ -22,13 +22,13 @@ const catalogue = [
   ],
   [
     "draw",
-    "2–8 players",
+    "Solo + party",
     "#ffd394",
     '<path d="M14 69l6-23L62 4q7-4 19 13L38 60Z" fill="#ffdc54"/><path d="M14 69l6-23 18 14Z" fill="white"/><path d="M54 12l16 16 11-11Q73 1 62 4Z" fill="#fe7563"/><path d="M50 60q28-16 12-2t18 1"/>',
   ],
   [
     "spy",
-    "3–8 players",
+    "Solo + party",
     "#c9bcff",
     '<path d="M12 34q33 9 66 0L68 57q-14 14-23-2-13 17-24 0Z" fill="#262541"/><path fill="white" d="M22 42l16 5q-11 11-16-5m46 0-16 5q11 11 16-5"/><path fill="#9381ff" d="M8 29h74L69 23 59 5 44 10 29 5 21 23Z"/>',
   ],
@@ -91,21 +91,10 @@ for (const [id, tag, color, icon] of catalogue) {
   card.onclick = () => choose(id);
   byId("cards").append(card);
 }
-byId("filters").onclick = (e) => {
-  if (e.target.tagName !== "BUTTON") return;
-  for (const b of byId("filters").children) b.setAttribute("aria-pressed", b === e.target);
-  for (const card of byId("cards").children) {
-    card.hidden =
-      e.target.textContent === "Party"
-        ? !["wordle", "nta", "draw", "spy", "price"].includes(card.dataset.id)
-        : e.target.textContent === "Solo"
-          ? ["draw", "spy"].includes(card.dataset.id)
-          : false;
-  }
-};
 function launch(join) {
   if (window.arcadeOnline.returnToRoom()) return;
   choose("nta");
+  byId("online-dialog").dataset.origin = join ? "enter-code" : "host";
   byId("online-open").click();
   if (join) byId("join-code").focus();
 }
@@ -264,6 +253,7 @@ byId("daily").onclick = () => {
   } catch {}
   const won = wordGuesses.some((g) => g.word === wordAnswer);
   wordDone = keys.hidden = won || wordGuesses.length === 6;
+  if(wordDone) voyage.finish("wordle",won?Math.min(3,7-wordGuesses.length):0,"Daily complete");
   byId("share-grid").hidden = !wordDone;
   wordleStatus.textContent = won
     ? "Daily solved in " + wordGuesses.length + "/6"

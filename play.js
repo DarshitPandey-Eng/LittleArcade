@@ -29,36 +29,83 @@ const localGames = (() => {
       "</svg>"
     );
   }
-  const face =
-    '<path d="M39 50v5m22-5v5m-17 5q6 7 12 0"/><path d="M30 59h5m30 0h5" stroke="#ee849e" stroke-width="5"/>';
+  // Sprite paths use a 16-pixel grid. Each icon is also used by Rush and the reef deck.
+  function sprite(layers) {
+    return (
+      '<svg viewBox="-1 -1 18 18" aria-hidden="true" shape-rendering="crispEdges">' +
+      layers
+        .map(
+          ([color, d], i) =>
+            '<path fill="' +
+            color +
+            '" ' +
+            (i ? "" : 'stroke="#10162e" stroke-width="1" stroke-linejoin="round" ') +
+            'd="' +
+            d +
+            '"/>',
+        )
+        .join("") +
+      "</svg>"
+    );
+  }
   const icons = {
-    Rock: svg(
-      '<path fill="#9296bb" d="M7 61 18 31 40 14 67 17 85 36 94 64 79 83 27 87 9 73Z"/><path fill="#c6ccea" d="M8 62 18 31 40 14 67 17 85 36 68 73 27 77Z" stroke="none"/><path d="M21 42l5-9 15-11m9 0 8 1" stroke="white" stroke-width="6"/><path d="M78 41l7-5m-6 32 5 5M28 77l-1 9" stroke-width="3"/>' +
-        face,
-    ),
-    Paper: svg(
-      '<path fill="#7bd4cd" d="M17 23 70 9 92 80 34 94Z"/><path fill="#fffaf1" d="M16 8h47l19 19v60H16Z"/><path fill="#8ae4e3" d="M63 8v20h19Z"/><path d="M27 23h21M27 33h34m-33 42h39" stroke="#72a6ca" stroke-width="3"/>' +
-        face,
-    ),
-    Scissors: svg(
-      '<g class="blade"><path d="M40 70 76 8Q88 22 60 50L43 74Z" fill="#d6f1ff"/><circle cx="29" cy="74" r="17" fill="#ff7559"/><circle cx="29" cy="74" r="7" fill="white"/></g><g class="blade"><path d="M60 70 24 8Q12 22 40 50L57 74Z" fill="#fff"/><circle cx="71" cy="74" r="17" fill="#ff9c5a"/><circle cx="71" cy="74" r="7" fill="white"/></g><circle cx="50" cy="49" r="7" fill="#ffd958"/>',
-    ),
-    Byte: svg(
-      '<path d="M50 14v16"/><circle cx="50" cy="12" r="7" fill="#ff9672"/><rect x="5" y="43" width="90" height="26" rx="8" fill="#937cf5"/><rect x="13" y="25" width="74" height="60" rx="18" fill="#fcfaff"/><rect x="22" y="36" width="56" height="35" rx="12" fill="#282547"/><path stroke="#87ffcf" stroke-width="5" d="M35 48v7m30-7v7m-20 3q5 6 10 0"/>',
-    ),
-    Star: svg(
-      '<path fill="#ffcf43" d="M50 5 64 34 95 39 72 61 78 92 50 77 22 92 28 61 5 39 36 34Z"/>' + face,
-    ),
-    Crown: svg(
-      '<path d="M20 78 8 24 34 45 50 13 67 45 92 24 80 78Z" fill="#ffcd46"/><path d="M20 73h60v13H20Z" fill="#ff985e"/><path d="M50 47l8 10-8 9-8-9Z" fill="#ff7085"/><path d="M9 24h.1M50 13h.1M92 24h.1" stroke-width="10"/>',
-    ),
-    Bolt: svg(
-      '<path d="M53 5 13 60h32L37 95l50-59H55L67 5Z" fill="#ffdb51"/><path d="M27 53 49 23" stroke="#fff"/>',
-    ),
-    Scope: svg(
-      '<circle cx="42" cy="41" r="34" fill="#fff"/><path d="m68 68 20 20" stroke-width="17"/><path d="m68 68 20 20" stroke-width="9" stroke="#ff9768"/><circle cx="42" cy="41" r="26" fill="#99dffd"/><path d="M26 35q4-10 15-10" stroke="white"/><path d="M36 43v3m14-3v3m-10 5q3 4 7 0"/>',
-    ),
-    Heart: svg('<path d="M50 89Q-6 48 10 24 27 3 50 29 74 3 90 24 105 49 50 89Z" fill="#ff91b1"/>' + face),
+    Byte: sprite([
+      [
+        "#ff725c",
+        "M0 3h2v2h1V3h2v5h1V5h4v3h1V3h2v2h1V3h2v6h-2v1h-1v1h2v3h-2v-2h-2v2H9v-2H7v2H5v-2H3v2H1v-3h2v-1H2V9H0Z",
+      ],
+      ["#ffcb8e", "M4 7h8v2H4Z"],
+      ["#121532", "M5 7h2v2H5zm4 0h2v2H9z"],
+    ]),
+    Rock: sprite([
+      ["#8f91b1", "M1 7h2V4h2V2h6v2h2v2h2v7h-2v1H3v-1H1Z"],
+      ["#cddef5", "M3 6h2V4h6v2h2v5H3Z"],
+      ["white", "M5 5h3v1H6v2H5Z"],
+      ["#252942", "M5 9h1v2H5zm5 0h1v2h-1z"],
+    ]),
+    Paper: sprite([
+      ["#fff6da", "M3 1h7v2h2v2h2v10H3Z"],
+      ["#69cbdd", "M10 1v5h4v1h-5V1ZM4 7h4v1H4zm0 3h8v1H4zm0 3h6v1H4Z"],
+    ]),
+    Scissors: sprite([
+      ["#cbe8ff", "M1 1h2v2h2v2h2v2h2V5h2V3h2V1h2v4h-2v2h-2v2h2v3H9v-2H7v2H3V9h2V7H3V5H1Z"],
+      ["#ff6249", "M1 10h6v5H1zm8 0h6v5H9Z"],
+      ["#242644", "M3 11h2v2H3zm8 0h2v2h-2zM7 7h2v2H7z"],
+    ]),
+    Heart: sprite([
+      ["#ff5680", "M1 4h2V2h4v2h2V2h4v2h2v5h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1Z"],
+      ["#ffe0d8", "M3 4h3v1H4v2H3Z"],
+    ]),
+    Star: sprite([
+      ["#ffcf49", "M7 1h2v3h2v2h5v2h-2v2h-2v3h1v2h-3v-2H6v2H3v-2h1v-3H2V8H0V6h5V4h2Z"],
+      ["#3b2241", "M5 7h2v3H5zm4 0h2v3H9Z"],
+    ]),
+    Crown: sprite([
+      ["#ffdc5e", "M1 3h2v2h2v2h1V5h1V2h2v3h1v2h1V5h2V3h2v6h-1v5H2V9H1Z"],
+      ["#ff6d59", "M2 12h12v2H2zm5-4h2v3H7Z"],
+    ]),
+    Bolt: sprite([
+      ["#ffd44a", "M7 0h6L9 6h5L5 16l2-7H2Z"],
+      ["#fff7be", "M8 1h2L6 7H4Z"],
+    ]),
+    Scope: sprite([
+      ["#acebff", "M2 3h2V1h6v2h2v6h-2v1h2v1h2v2h2v2h-4v-2h-2v-2H4V9H2Z"],
+      ["#4267ac", "M4 4h6v5H4Z"],
+      ["white", "M5 4h3v1H6v2H5Z"],
+    ]),
+    Fish: sprite([
+      ["#ffa53b", "M1 4h2v2h2V4h2V2h4v2h2v2h2v5h-2v2H5v-2H3v2H1Z"],
+      ["white", "M6 5h2v7H6Z"],
+      ["#192442", "M11 6h2v2h-2Z"],
+    ]),
+    Anchor: sprite([
+      ["#60bbf0", "M6 1h4v4H9v1h4v2H9v5h2v-2h2V9h2v4h-2v1h-3v1H6v-1H3v-1H1V9h2v2h2v2h2V8H3V6h4V5H6Z"],
+      ["white", "M7 2h2v2H7Z"],
+    ]),
+    Shell: sprite([
+      ["#f8a1be", "M1 5h2V3h2V2h6v1h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1Z"],
+      ["#fff1d7", "M3 5h2v5h1v2H5v-2H3zm4-2h2v9H7zm4 2h2v5h-2v2h-1v-2h1Z"],
+    ]),
   };
   const covers = {};
   for (const [id, , paint, art] of catalogue) {
@@ -88,6 +135,7 @@ const localGames = (() => {
     });
   }
   function clearResult(id) {
+    voyage.track(id, 0, 1);
     $(id).querySelector(".prize")?.remove();
   }
   function result(id, title, line, won = true, replay = resets[id]) {
@@ -137,7 +185,12 @@ const localGames = (() => {
     }
     function play(a) {
       if (buttons[a].disabled || busy) return;
-      const b = pick([0, 1, 2].filter((n) => !mode || last()?.b !== n));
+      const b =
+        mode === 2
+          ? history.length
+            ? (last().a + 1) % 3
+            : 0
+          : pick([0, 1, 2].filter((n) => !mode || last()?.b !== n));
       busy = true;
       controls();
       arena.className = "arena winding";
@@ -154,6 +207,9 @@ const localGames = (() => {
             tie = d === 0;
           if (!tie) points[win ? 0 : 1]++;
           history.push({ a, b, d });
+          voyage.track(id, points[0], 3, "Crab clash • " + points.join(" – "));
+          if (points.includes(3))
+            voyage.finish(id, win ? (points[1] === 0 ? 3 : 2) : Number(points[0] > 0), points.join(" – "));
           busy = false;
           const verb = ["crushes", "covers", "cuts"];
           const winner = win ? a : b;
@@ -171,6 +227,8 @@ const localGames = (() => {
             .slice(-7)
             .map((r) => '<span class="outcome-' + r.d + '">' + ["Tie", "You", "Byte"][r.d] + "</span>")
             .join("");
+          if (mode === 2 && !points.includes(3))
+            $("rps-detail").textContent += " Byte counters your last move.";
           controls();
           if (!tie) pop($(win ? "rps-you" : "rps-computer"));
           if (points.includes(3)) {
@@ -200,14 +258,17 @@ const localGames = (() => {
       $("duel-vs").textContent = "VS";
       $("rps-you").textContent = $("rps-computer").textContent = "0";
       $("rps-status").textContent = "Pick your move";
-      $("rps-detail").textContent = mode
-        ? "Neither player can repeat their last move."
-        : "First to three points wins the match.";
+      $("rps-detail").textContent =
+        mode === 2
+          ? "Byte opens with Rock, then counters your previous move."
+          : mode
+            ? "Neither player can repeat their last move."
+            : "First to three points wins the match.";
       buttons.forEach((b) => b.classList.remove("chosen"));
       controls();
     }
-    tabs("rps-mode", ["Classic", "Lockout"], 0, (n) => {
-      mode = n;
+    tabs("rps-mode", ["Classic", "Mirror", "Lockout"], 0, (n) => {
+      mode = [0, 2, 1][n];
       reset();
     });
     resets[id] = reset;
@@ -308,10 +369,94 @@ const localGames = (() => {
         "   " +
         (mode === 1 ? "O" : "Byte");
     }
+    let puzzle = false,
+      step = 0,
+      correct = 0,
+      waitingPuzzle = false,
+      challenge = [];
+    function loadPuzzle() {
+      waitingPuzzle = false;
+      cells.forEach((c) => c.classList.remove("winning-cell"));
+      const line = challenge[step];
+      const transforms = [
+        (i) => i,
+        (i) => 8 - i,
+        (i) => (i % 3) * 3 + Math.floor(i / 3),
+        (i) => Math.floor(i / 3) * 3 + 2 - (i % 3),
+      ];
+      const transform = pick(transforms);
+      marks = Array(9).fill(0);
+      line.forEach((v, i) => (marks[transform(i)] = v));
+      turn = 1;
+      over = false;
+      draw();
+      $("ttt-tally").textContent = "Raft " + (step + 1) + " / 3";
+      status.textContent = "Place X to win in one move";
+      $("raft").textContent = "Exit puzzles";
+      voyage.track(id, step, 3, "Rafts saved • " + correct + "/3");
+    }
+    $("raft").onclick = () => {
+      if (puzzle && waitingPuzzle && step < 3) {
+        loadPuzzle();
+        return;
+      }
+      if (puzzle) {
+        reset();
+        return;
+      }
+      reset();
+      challenge = [
+        [1, 1, 0, 2, 0, 0, 0, 2, 0],
+        [1, 2, 0, 0, 1, 0, 0, 2, 0],
+        [0, 2, 1, 2, 1, 0, 0, 0, 0],
+        [1, 2, 2, 0, 1, 0, 1, 2, 0],
+        [2, 1, 0, 0, 1, 2, 0, 0, 0],
+      ];
+      for (let k = challenge.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        [challenge[k], challenge[j]] = [challenge[j], challenge[k]];
+      }
+      puzzle = true;
+      step = correct = 0;
+      loadPuzzle();
+    };
     function move(i) {
       if (over || marks[i]) return;
+      if (puzzle) {
+        marks[i] = 1;
+        const hit = !!win(marks, 1);
+        if (hit) correct++;
+        over = waitingPuzzle = true;
+        draw();
+        const answer = marks.slice();
+        answer[i] = 0;
+        const best = answer.findIndex(
+          (n, k) =>
+            !n &&
+            win(
+              answer.map((x, j) => (j === k ? 1 : x)),
+              1,
+            ),
+        );
+        cells[hit ? i : best].classList.add("winning-cell");
+        step++;
+        status.textContent = hit ? "Raft secured!" : "Winning square • " + (best + 1);
+        $("raft").textContent = step === 3 ? "Exit puzzles" : "Next raft →";
+        if (step === 3) {
+          voyage.finish(id, correct, correct + " rafts saved");
+          result(id, "Crossing complete", correct + " of 3 rafts", correct === 3, () => {
+            reset();
+            $("raft").click();
+          });
+        } else {
+          cue(hit ? "right" : "miss");
+          voyage.track(id, step, 3, correct + " rafts saved");
+        }
+        return;
+      }
       [marks, queues] = next(marks, queues, turn, i);
       turns++;
+      voyage.track(id, turns, mode === 2 ? 30 : 9, "Move " + turns);
       const line = win(marks, turn);
       over = !!line || !marks.includes(0) || turns >= 30;
       if (!over) turn = 3 - turn;
@@ -325,6 +470,7 @@ const localGames = (() => {
               ? "You win!"
               : "Byte wins!"
           : "Draw!";
+        voyage.finish(id, !line ? 1 : mode === 1 || turn === 1 ? (mode === 2 ? 3 : 2) : 0, title);
         status.textContent = title;
         line?.forEach((j, k) => {
           cells[j].classList.add("winning-cell");
@@ -369,6 +515,8 @@ const localGames = (() => {
       else if (shown(id)) cue("key");
     }
     function reset() {
+      puzzle = false;
+      $("raft").textContent = "Raft puzzles";
       clearTimeout(botTimer);
       clearResult(id);
       $("strike")?.remove();
@@ -404,15 +552,35 @@ const localGames = (() => {
       form = $("guess-form"),
       hint = $("guess-status");
     let secret, lo, hi, used;
+    $("scan").onclick = () => {
+      $("scan").disabled = true;
+      $("scan").textContent = "Sonar • " + (secret % 2 ? "Odd" : "Even") + " depth";
+      cue("bonus");
+      paint();
+    };
     function paint() {
       $("floor").textContent = lo;
       $("ceiling").textContent = hi;
       one("#range i").style.cssText = "left:" + (lo - 1) + "%;width:" + (hi - lo + 1) + "%";
       $("guess-attempts").textContent = 7 - used;
       input.placeholder = lo + " – " + hi;
+      $("depth-map").innerHTML = Array.from({ length: 100 }, (_, i) => {
+        const n = i + 1,
+          possible = n >= lo && n <= hi && (!$("scan").disabled || n % 2 === secret % 2);
+        return "<i class='" + (possible ? "live" : "deep") + "'></i>";
+      }).join("");
+      if (!form.hidden)
+        voyage.track(
+          id,
+          100 - $("depth-map").querySelectorAll(".live").length,
+          99,
+          $("depth-map").querySelectorAll(".live").length + " possible depths",
+        );
     }
     function reset() {
       clearResult(id);
+      $("scan").hidden = $("scan").disabled = false;
+      $("scan").textContent = "Sonar scan · 1";
       secret = Math.floor(Math.random() * 100) + 1;
       lo = 1;
       hi = 100;
@@ -428,10 +596,21 @@ const localGames = (() => {
       e.preventDefault();
       if (form.hidden) return;
       const n = Number(input.value);
-      if (!/^\d+$/.test(input.value.trim()) || n < lo || n > hi) {
+      if (
+        !/^\d+$/.test(input.value.trim()) ||
+        n < lo ||
+        n > hi ||
+        ($("scan").disabled && n % 2 !== secret % 2)
+      ) {
         shake(form);
         cue("miss");
-        hint.textContent = "Try " + lo + " to " + hi + ". No guess used.";
+        hint.textContent =
+          "Try " +
+          ($("scan").disabled ? (secret % 2 ? "an odd number from " : "an even number from ") : "") +
+          lo +
+          " to " +
+          hi +
+          ". No guess used.";
         input.select();
         return;
       }
@@ -442,6 +621,8 @@ const localGames = (() => {
       used++;
       if (n === secret || used === 7) {
         const solved = n === secret;
+        $("scan").hidden = true;
+        voyage.finish(id, solved ? Math.min(3, 8 - used) : 0, secret + " m • " + used + " dives");
         lo = hi = secret;
         form.hidden = true;
         hint.textContent = "Hidden number · " + secret;
@@ -455,7 +636,7 @@ const localGames = (() => {
       } else {
         if (n < secret) lo = n + 1;
         else hi = n - 1;
-        hint.textContent = (n < secret ? "Go higher" : "Go lower") + " · " + (hi - lo + 1) + " left";
+        hint.textContent = (n < secret ? "Dive deeper ↓" : "Swim up ↑") + " · " + lo + "–" + hi + " m";
         motion($("scope"), [
           { transform: "translateY(0)" },
           { transform: "translateY(" + (n < secret ? -14 : 14) + "px)" },
@@ -474,6 +655,13 @@ const localGames = (() => {
     const id = "memory",
       grid = $("memory-grid"),
       status = $("memory-status");
+    let drift = false;
+    $("drift").onclick = () => {
+      drift = !drift;
+      $("drift").setAttribute("aria-pressed", drift);
+      $("drift").textContent = drift ? "Drift on · Misses swap cards" : "Drift off";
+      reset();
+    };
     let pairs = 6,
       first,
       busy,
@@ -510,6 +698,7 @@ const localGames = (() => {
       moves++;
       if (a.dataset.face === b.dataset.face) {
         found++;
+        voyage.track(id, found, pairs, "Shells • " + found + " / " + pairs);
         streak++;
         best = Math.max(best, streak);
         for (const el of [a, b]) {
@@ -519,6 +708,7 @@ const localGames = (() => {
         }
         status.textContent = streak > 1 ? streak + " matches in a row!" : "Pair found!";
         if (found === pairs) {
+          voyage.finish(id, moves <= pairs * 2 ? (drift ? 3 : 2) : 1, moves + " moves");
           status.textContent = "All pairs found!";
           result(id, "Board cleared!", moves + " moves · Best streak " + best);
         } else cue(streak > 1 ? "bonus" : "right");
@@ -528,6 +718,14 @@ const localGames = (() => {
         status.textContent = "Remember those two";
         cue("miss");
         wait = setTimeout(() => {
+          if (drift) {
+            const tmp = a.dataset.face;
+            a.dataset.face = b.dataset.face;
+            b.dataset.face = tmp;
+            for (const tile of [a, b])
+              tile.querySelector("i:last-child").innerHTML = icons[tile.dataset.face];
+            status.textContent = "Current swapped those two!";
+          }
           hide(a);
           hide(b);
           busy = false;
@@ -545,7 +743,10 @@ const localGames = (() => {
       count();
       grid.dataset.size = pairs;
       status.textContent = "Flip two cards";
-      const bag = shuffle(Object.keys(icons)).slice(0, pairs);
+      const bag = shuffle(["Fish", "Anchor", "Shell", "Byte", "Star", "Heart", "Crown", "Scope"]).slice(
+        0,
+        pairs,
+      );
       shuffle([...bag, ...bag]).forEach((name, i) => {
         const b = document.createElement("button");
         b.className = "memory-tile";
@@ -574,6 +775,7 @@ const localGames = (() => {
       times = [],
       best = null;
     function show(next, title, caption) {
+      pad.classList.remove("decoy");
       state = pad.dataset.state = next;
       one(".reaction-symbol").innerHTML =
         icons[next === "early" ? "Byte" : next === "result" ? "Star" : "Bolt"];
@@ -596,6 +798,13 @@ const localGames = (() => {
       show("idle", "Ready?", "Tap to start");
       status.textContent = "Paused. Try this run again.";
     }
+    let surf = false;
+    $("surf").onclick = () => {
+      surf = !surf;
+      $("surf").setAttribute("aria-pressed", surf);
+      $("surf").textContent = surf ? "Double wave on · Ignore orange" : "Double wave off";
+      reset();
+    };
     const reset = () => {
       clearTimeout(timer);
       clearResult(id);
@@ -618,12 +827,14 @@ const localGames = (() => {
       if (state === "go") {
         const ms = Math.max(1, Math.round(performance.now() - start));
         times.push(ms);
+        voyage.track(id, times.length, 3, "Waves • " + times.length + " / 3");
         best = best === null ? ms : Math.min(best, ms);
         show("result", ms + " ms", times.length < 3 ? "Tap for the next run" : "Set complete");
         draw();
         if (times.length === 3) {
           pad.disabled = true;
           const mid = times.slice().sort((a, b) => a - b)[1];
+          voyage.finish(id, 1 + Number(mid < 400) + Number(mid < 280), mid + " ms median");
           status.textContent = "Median · " + mid + " ms";
           result(id, "Three clean starts", "Fastest · " + Math.min(...times) + " ms");
         } else {
@@ -640,8 +851,17 @@ const localGames = (() => {
             cancel();
             return;
           }
-          show("go", "Tap!", "Now");
-          start = performance.now();
+          const signal = () => {
+            if (!shown(id)) return cancel();
+            pad.classList.remove("decoy");
+            show("go", "Ride!", "Tap now");
+            start = performance.now();
+          };
+          if (surf) {
+            show("waiting", "Foam!", "Wait for green");
+            pad.classList.add("decoy");
+            timer = setTimeout(signal, 420 + Math.random() * 1300);
+          } else signal();
         },
         1250 + Math.random() * 2550,
       );
@@ -680,6 +900,8 @@ const localGames = (() => {
       errors,
       answer,
       seen;
+    let cargo = false,
+      load = 0;
     const rand = (n) => 1 + Math.floor(Math.random() * n);
     function next() {
       let text;
@@ -698,6 +920,12 @@ const localGames = (() => {
         text = (missing ? "?" : a) + " " + op + " " + b + " = " + (missing ? val : "?");
         answer = missing ? a : val;
       } while (seen.has(text));
+      if (cargo) {
+        const change = rand(15);
+        const take = load >= change && (load > 50 || Math.random() < 0.5);
+        text = load + (take ? " − " : " + ") + change + " = ?";
+        answer = load + (take ? -change : change);
+      }
       seen.add(text);
       equation.textContent = text;
       pop(equation);
@@ -706,15 +934,21 @@ const localGames = (() => {
     function reset() {
       clearResult(id);
       $("review-math")?.remove();
+      load = rand(20);
       total = score = combo = best = 0;
       errors = [];
       seen = new Set();
       $("math-meter").value = 0;
+      $("train-line").style.setProperty("--station", "0%");
       $("math-score").textContent = 0;
       $("combo").textContent = "Build a streak";
       form.hidden = false;
       input.value = "";
-      status.textContent = expert ? "Find the missing number" : "Solve ten questions";
+      status.textContent = cargo
+        ? "Carry the correct load to the next station"
+        : expert
+          ? "Find the missing number"
+          : "Solve ten questions";
       next();
     }
     form.onsubmit = (e) => {
@@ -728,6 +962,8 @@ const localGames = (() => {
       }
       const hit = Number(entry) === answer;
       total++;
+      if (cargo) load = answer;
+      voyage.track(id, total, 10, "Station " + total + "/10 • " + (score + Number(hit)) + " right");
       if (hit) {
         score++;
         combo++;
@@ -740,6 +976,7 @@ const localGames = (() => {
         cue("miss");
       }
       $("math-meter").value = total;
+      $("train-line").style.setProperty("--station", total * 10 + "%");
       $("math-score").textContent = score;
       $("combo").textContent = combo + " in a row";
       $("combo").classList.toggle("hot", combo >= 3);
@@ -752,6 +989,7 @@ const localGames = (() => {
       }
       form.hidden = true;
       equation.textContent = score + " / 10";
+      voyage.finish(id, +(score >= 5) + (score >= 8) + (score === 10), score + " / 10");
       if (errors.length) {
         const review = document.createElement("details");
         review.id = "review-math";
@@ -772,8 +1010,9 @@ const localGames = (() => {
         score >= 7,
       );
     };
-    tabs("math-mode", ["Classic", "Expert"], 0, (n) => {
-      expert = !!n;
+    tabs("math-mode", ["Classic", "Cargo", "Expert"], 0, (n) => {
+      cargo = n === 1;
+      expert = n === 2;
       reset();
     });
     resets[id] = reset;
@@ -788,7 +1027,8 @@ const localGames = (() => {
       note = $("rush-note"),
       go = $("rush-go");
     const shapes = ["Rock", "Paper", "Scissors"];
-    let phase,
+    let misses = 0,
+      phase,
       points,
       strikes,
       deadline,
@@ -805,12 +1045,15 @@ const localGames = (() => {
       $("rush-life").innerHTML = icons.Heart.repeat(3 - strikes);
       $("rush-life").setAttribute("aria-label", 3 - strikes + " lives remaining");
       $("rush-score").textContent = points + " / 12";
+      $("beacons").innerHTML = Array.from({ length: 12 }, (_, i) =>
+        i < points ? "<i class='lit'></i>" : "<i></i>",
+      ).join("");
     }
     function reset() {
       clear();
       clearResult(id);
       phase = "ready";
-      points = strikes = 0;
+      points = strikes = misses = 0;
       task = -1;
       paint();
       row.hidden = true;
@@ -819,20 +1062,22 @@ const localGames = (() => {
       $("rush-meter").value = 45;
       art.innerHTML = icons.Bolt + icons.Byte + icons.Star;
       prompt.textContent = "Beat 12 challenges";
-      note.textContent = "Counter a move, solve a sum or spot the missing icon. Three lives. One clock.";
+      note.textContent =
+        "Counter a move, solve a sum or spot the missing icon. Each fourth light repairs a heart.";
     }
     function finish(won) {
       clear();
       phase = "done";
       row.hidden = true;
       best = Math.max(best, points);
+      voyage.finish(id, Math.floor(points / 4), points + " lights");
       prompt.textContent = won ? "Arcade cleared!" : strikes === 3 ? "Out of lives" : "Time’s up!";
       art.innerHTML = won ? icons.Crown : icons.Byte;
       note.textContent = "Best this session · " + best + " / 12";
       result(
         id,
         won ? "Rush champion!" : "Try another run",
-        points + " solved · " + strikes + " missed",
+        points + " solved · " + misses + " missed",
         won,
         start,
       );
@@ -893,15 +1138,27 @@ const localGames = (() => {
       const correct = i === key;
       if (correct) {
         points++;
+        if (points % 4 === 0 && strikes > 0) strikes--;
+        voyage.track(
+          id,
+          points,
+          12,
+          "Beacon " + Math.min(3, Math.floor(points / 4) + 1) + " • " + points + "/12",
+        );
         cue("right");
       } else {
         strikes++;
+        misses++;
         cue("miss");
         shake(row);
       }
       row.children[key].classList.add("yes");
       if (!correct) row.children[i].classList.add("no");
-      note.textContent = correct ? "Nice!" : "Answer · " + row.children[key].textContent;
+      note.textContent = correct
+        ? points % 4 === 0
+          ? "Beacon lit!"
+          : "Nice!"
+        : "Answer · " + row.children[key].textContent;
       paint();
       if (strikes === 3 || points === 12) clearInterval(clock);
       transition = setTimeout(

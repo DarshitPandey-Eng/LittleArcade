@@ -14,7 +14,7 @@
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="stylesheet" href="style.css" />
     <script src="dictionary.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="voyage.js" defer></script><script src="script.js" defer></script>
     <script src="supabase-config.js" defer></script>
     <link rel="stylesheet" href="arcade.css" />
     <script src="arcade.js" defer></script>
@@ -28,18 +28,14 @@
     <script src="products.js" defer></script>
     <script src="price.js" defer></script>
     <script src="multiplayer.js" defer></script>
-  </head>
+  <link rel="stylesheet" href="coast.css" /><script src="coast.js" defer></script><link rel="stylesheet" href="island.css" /><script src="island.js" defer></script></head>
   <body class="browse">
     <div class="app-shell">
       <header class="site-header">
         <a href="#home" class="wordmark" aria-label="Little Arcade, home">
-          <span class="brand-icon" aria-hidden="true"
-            ><span></span><span></span><span></span><span></span
-          ></span>
-          <span>little arcade<span class="brand-period">.</span></span>
-        </a>
-        <div class="header-actions">
-          <div id="volume-panel" hidden>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 15" aria-hidden="true"><path fill="#ff8069" d="M0 2h2v2h2V2h1v5H3v1h2V6h2V3h2v3h1V3h2v3h2v2h2V7h-2V2h1v2h2V2h2v6h-2v2h-2v1h2v3h-2v-2h-2v2h-2v-2H8v2H6v-2H4v2H2v-3h2v-1H2V8H0Z"/><path fill="#161631" d="M6 8h2v2H6zm5 0h2v2h-2z"/></svg><span>Little Arcade</span></a>
+        <div class="header-actions"><button id="pass-open" title="Island passport" aria-label="Open island passport"></button>
+          <button id="enter-code"><b>+</b> Join room</button><div id="volume-panel" hidden>
             <label for="loudness">Volume</label
             ><input type="range" id="loudness" min="0" max="100" value="45" /><button id="mute">Mute</button>
           </div>
@@ -108,53 +104,22 @@
 
       <main id="home">
         <section class="billboard">
-          <div>
-            <div class="mini-label">LITTLE ARCADE &nbsp; / &nbsp; GAME ROOM</div>
-            <h1>Who’s playing<span>?</span></h1>
-            <p>Twelve quick games. Solo or with friends.</p>
-            <div class="launch">
-              <button class="bold" id="quick-mix">Quick Blend</button><button id="host">Start a party</button
-              ><button id="enter-code">Join room</button>
-            </div>
-          </div>
-          <svg
-            viewBox="0 0 340 210"
-            aria-hidden="true"
-            stroke="#191933"
-            stroke-width="5"
-            stroke-linejoin="round"
-            stroke-linecap="round"
-          >
-            <ellipse cx="173" cy="187" rx="122" ry="11" opacity=".17" stroke="none" />
-            <g transform="rotate(-9 170 105)">
-              <path fill="#7464e9" d="M58 128L102 95H280V154L238 181H58Z" />
-              <path fill="#faf6ea" d="M58 128L103 86H279L238 128Z" />
-              <path fill="#433995" d="M238 128L279 86V154L238 181Z" />
-              <rect x="78" y="142" width="68" height="21" rx="10" fill="#272644" />
-              <path d="M91 152h16m10 0h8" stroke="#aefacc" />
-              <ellipse cx="135" cy="107" rx="33" ry="10" fill="#423c6a" />
-              <path fill="white" d="M127 106L115 47H133L143 106Z" />
-              <circle cx="121" cy="45" r="34" fill="#ff6f53" />
-              <path d="M100 44q0-16 17-19" fill="none" stroke="white" stroke-width="7" />
-              <path d="M181 105v9a16 7 0 0 0 32 0v-9" fill="#cf7632" />
-              <ellipse cx="197" cy="105" rx="16" ry="7" fill="#ffdb53" />
-              <path d="M218 96v9a16 7 0 0 0 32 0v-9" fill="#169a82" />
-              <ellipse cx="234" cy="96" rx="16" ry="7" fill="#70edc2" />
-              <path d="M173 148v4m30-4v4m-22 3q7 8 14 0" fill="none" />
-            </g>
-            <path d="M246 14l6 18 17 5-17 6-6 18-6-18-16-6 16-5Z" fill="#ffdf63" stroke-width="4" />
-            <path d="M39 56l8 13M23 81l16 4m253 53l12-9m-6 26l17 4" fill="none" />
-            <path d="M186 25l17 18m0-18l-17 18" stroke="#fff" stroke-width="8" />
-          </svg>
-        </section>
-        <div class="shelf">
-          <h2>Pick a game</h2>
+<div class="sky"><div class="stars"></div></div>
+<div class="headline">
+<h1><svg class="pixel" viewBox="0 0 77 12" aria-label="Little Arcade" role="img" shape-rendering="crispEdges"><path fill="#100f32" stroke="#100f32" stroke-width="1.5" transform="translate(0 .6)" d="M1 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM23 2h1v1h-1zM24 2h1v1h-1zM23 3h1v1h-1zM24 3h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM27 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM37 1h1v1h-1zM38 1h1v1h-1zM39 1h1v1h-1zM40 1h1v1h-1zM36 2h1v1h-1zM37 2h1v1h-1zM38 2h1v1h-1zM39 2h1v1h-1zM40 2h1v1h-1zM41 2h1v1h-1zM36 3h1v1h-1zM37 3h1v1h-1zM40 3h1v1h-1zM41 3h1v1h-1zM36 4h1v1h-1zM37 4h1v1h-1zM40 4h1v1h-1zM41 4h1v1h-1zM36 5h1v1h-1zM37 5h1v1h-1zM38 5h1v1h-1zM39 5h1v1h-1zM40 5h1v1h-1zM41 5h1v1h-1zM36 6h1v1h-1zM37 6h1v1h-1zM38 6h1v1h-1zM39 6h1v1h-1zM40 6h1v1h-1zM41 6h1v1h-1zM36 7h1v1h-1zM37 7h1v1h-1zM40 7h1v1h-1zM41 7h1v1h-1zM36 8h1v1h-1zM37 8h1v1h-1zM40 8h1v1h-1zM41 8h1v1h-1zM36 9h1v1h-1zM37 9h1v1h-1zM40 9h1v1h-1zM41 9h1v1h-1zM43 3h1v1h-1zM45 3h1v1h-1zM46 3h1v1h-1zM47 3h1v1h-1zM43 4h1v1h-1zM44 4h1v1h-1zM45 4h1v1h-1zM46 4h1v1h-1zM47 4h1v1h-1zM43 5h1v1h-1zM44 5h1v1h-1zM45 5h1v1h-1zM43 6h1v1h-1zM44 6h1v1h-1zM43 7h1v1h-1zM44 7h1v1h-1zM43 8h1v1h-1zM44 8h1v1h-1zM43 9h1v1h-1zM44 9h1v1h-1zM50 3h1v1h-1zM51 3h1v1h-1zM52 3h1v1h-1zM53 3h1v1h-1zM54 3h1v1h-1zM49 4h1v1h-1zM50 4h1v1h-1zM51 4h1v1h-1zM52 4h1v1h-1zM53 4h1v1h-1zM54 4h1v1h-1zM49 5h1v1h-1zM50 5h1v1h-1zM49 6h1v1h-1zM50 6h1v1h-1zM49 7h1v1h-1zM50 7h1v1h-1zM49 8h1v1h-1zM50 8h1v1h-1zM51 8h1v1h-1zM52 8h1v1h-1zM53 8h1v1h-1zM54 8h1v1h-1zM50 9h1v1h-1zM51 9h1v1h-1zM52 9h1v1h-1zM53 9h1v1h-1zM54 9h1v1h-1zM57 3h1v1h-1zM58 3h1v1h-1zM59 3h1v1h-1zM60 3h1v1h-1zM57 4h1v1h-1zM58 4h1v1h-1zM59 4h1v1h-1zM60 4h1v1h-1zM61 4h1v1h-1zM60 5h1v1h-1zM61 5h1v1h-1zM57 6h1v1h-1zM58 6h1v1h-1zM59 6h1v1h-1zM60 6h1v1h-1zM61 6h1v1h-1zM56 7h1v1h-1zM57 7h1v1h-1zM60 7h1v1h-1zM61 7h1v1h-1zM56 8h1v1h-1zM57 8h1v1h-1zM58 8h1v1h-1zM59 8h1v1h-1zM60 8h1v1h-1zM61 8h1v1h-1zM57 9h1v1h-1zM58 9h1v1h-1zM59 9h1v1h-1zM60 9h1v1h-1zM61 9h1v1h-1zM67 1h1v1h-1zM68 1h1v1h-1zM67 2h1v1h-1zM68 2h1v1h-1zM64 3h1v1h-1zM65 3h1v1h-1zM66 3h1v1h-1zM67 3h1v1h-1zM68 3h1v1h-1zM63 4h1v1h-1zM64 4h1v1h-1zM65 4h1v1h-1zM66 4h1v1h-1zM67 4h1v1h-1zM68 4h1v1h-1zM63 5h1v1h-1zM64 5h1v1h-1zM67 5h1v1h-1zM68 5h1v1h-1zM63 6h1v1h-1zM64 6h1v1h-1zM67 6h1v1h-1zM68 6h1v1h-1zM63 7h1v1h-1zM64 7h1v1h-1zM67 7h1v1h-1zM68 7h1v1h-1zM63 8h1v1h-1zM64 8h1v1h-1zM65 8h1v1h-1zM66 8h1v1h-1zM67 8h1v1h-1zM68 8h1v1h-1zM64 9h1v1h-1zM65 9h1v1h-1zM66 9h1v1h-1zM67 9h1v1h-1zM68 9h1v1h-1zM71 3h1v1h-1zM72 3h1v1h-1zM73 3h1v1h-1zM74 3h1v1h-1zM70 4h1v1h-1zM71 4h1v1h-1zM72 4h1v1h-1zM73 4h1v1h-1zM74 4h1v1h-1zM75 4h1v1h-1zM70 5h1v1h-1zM71 5h1v1h-1zM74 5h1v1h-1zM75 5h1v1h-1zM70 6h1v1h-1zM71 6h1v1h-1zM72 6h1v1h-1zM73 6h1v1h-1zM74 6h1v1h-1zM75 6h1v1h-1zM70 7h1v1h-1zM71 7h1v1h-1zM70 8h1v1h-1zM71 8h1v1h-1zM72 8h1v1h-1zM73 8h1v1h-1zM74 8h1v1h-1zM75 8h1v1h-1zM71 9h1v1h-1zM72 9h1v1h-1zM73 9h1v1h-1zM74 9h1v1h-1z"/><path fill="#973858" transform="translate(0 .8)" d="M1 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM23 2h1v1h-1zM24 2h1v1h-1zM23 3h1v1h-1zM24 3h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM27 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM37 1h1v1h-1zM38 1h1v1h-1zM39 1h1v1h-1zM40 1h1v1h-1zM36 2h1v1h-1zM37 2h1v1h-1zM38 2h1v1h-1zM39 2h1v1h-1zM40 2h1v1h-1zM41 2h1v1h-1zM36 3h1v1h-1zM37 3h1v1h-1zM40 3h1v1h-1zM41 3h1v1h-1zM36 4h1v1h-1zM37 4h1v1h-1zM40 4h1v1h-1zM41 4h1v1h-1zM36 5h1v1h-1zM37 5h1v1h-1zM38 5h1v1h-1zM39 5h1v1h-1zM40 5h1v1h-1zM41 5h1v1h-1zM36 6h1v1h-1zM37 6h1v1h-1zM38 6h1v1h-1zM39 6h1v1h-1zM40 6h1v1h-1zM41 6h1v1h-1zM36 7h1v1h-1zM37 7h1v1h-1zM40 7h1v1h-1zM41 7h1v1h-1zM36 8h1v1h-1zM37 8h1v1h-1zM40 8h1v1h-1zM41 8h1v1h-1zM36 9h1v1h-1zM37 9h1v1h-1zM40 9h1v1h-1zM41 9h1v1h-1zM43 3h1v1h-1zM45 3h1v1h-1zM46 3h1v1h-1zM47 3h1v1h-1zM43 4h1v1h-1zM44 4h1v1h-1zM45 4h1v1h-1zM46 4h1v1h-1zM47 4h1v1h-1zM43 5h1v1h-1zM44 5h1v1h-1zM45 5h1v1h-1zM43 6h1v1h-1zM44 6h1v1h-1zM43 7h1v1h-1zM44 7h1v1h-1zM43 8h1v1h-1zM44 8h1v1h-1zM43 9h1v1h-1zM44 9h1v1h-1zM50 3h1v1h-1zM51 3h1v1h-1zM52 3h1v1h-1zM53 3h1v1h-1zM54 3h1v1h-1zM49 4h1v1h-1zM50 4h1v1h-1zM51 4h1v1h-1zM52 4h1v1h-1zM53 4h1v1h-1zM54 4h1v1h-1zM49 5h1v1h-1zM50 5h1v1h-1zM49 6h1v1h-1zM50 6h1v1h-1zM49 7h1v1h-1zM50 7h1v1h-1zM49 8h1v1h-1zM50 8h1v1h-1zM51 8h1v1h-1zM52 8h1v1h-1zM53 8h1v1h-1zM54 8h1v1h-1zM50 9h1v1h-1zM51 9h1v1h-1zM52 9h1v1h-1zM53 9h1v1h-1zM54 9h1v1h-1zM57 3h1v1h-1zM58 3h1v1h-1zM59 3h1v1h-1zM60 3h1v1h-1zM57 4h1v1h-1zM58 4h1v1h-1zM59 4h1v1h-1zM60 4h1v1h-1zM61 4h1v1h-1zM60 5h1v1h-1zM61 5h1v1h-1zM57 6h1v1h-1zM58 6h1v1h-1zM59 6h1v1h-1zM60 6h1v1h-1zM61 6h1v1h-1zM56 7h1v1h-1zM57 7h1v1h-1zM60 7h1v1h-1zM61 7h1v1h-1zM56 8h1v1h-1zM57 8h1v1h-1zM58 8h1v1h-1zM59 8h1v1h-1zM60 8h1v1h-1zM61 8h1v1h-1zM57 9h1v1h-1zM58 9h1v1h-1zM59 9h1v1h-1zM60 9h1v1h-1zM61 9h1v1h-1zM67 1h1v1h-1zM68 1h1v1h-1zM67 2h1v1h-1zM68 2h1v1h-1zM64 3h1v1h-1zM65 3h1v1h-1zM66 3h1v1h-1zM67 3h1v1h-1zM68 3h1v1h-1zM63 4h1v1h-1zM64 4h1v1h-1zM65 4h1v1h-1zM66 4h1v1h-1zM67 4h1v1h-1zM68 4h1v1h-1zM63 5h1v1h-1zM64 5h1v1h-1zM67 5h1v1h-1zM68 5h1v1h-1zM63 6h1v1h-1zM64 6h1v1h-1zM67 6h1v1h-1zM68 6h1v1h-1zM63 7h1v1h-1zM64 7h1v1h-1zM67 7h1v1h-1zM68 7h1v1h-1zM63 8h1v1h-1zM64 8h1v1h-1zM65 8h1v1h-1zM66 8h1v1h-1zM67 8h1v1h-1zM68 8h1v1h-1zM64 9h1v1h-1zM65 9h1v1h-1zM66 9h1v1h-1zM67 9h1v1h-1zM68 9h1v1h-1zM71 3h1v1h-1zM72 3h1v1h-1zM73 3h1v1h-1zM74 3h1v1h-1zM70 4h1v1h-1zM71 4h1v1h-1zM72 4h1v1h-1zM73 4h1v1h-1zM74 4h1v1h-1zM75 4h1v1h-1zM70 5h1v1h-1zM71 5h1v1h-1zM74 5h1v1h-1zM75 5h1v1h-1zM70 6h1v1h-1zM71 6h1v1h-1zM72 6h1v1h-1zM73 6h1v1h-1zM74 6h1v1h-1zM75 6h1v1h-1zM70 7h1v1h-1zM71 7h1v1h-1zM70 8h1v1h-1zM71 8h1v1h-1zM72 8h1v1h-1zM73 8h1v1h-1zM74 8h1v1h-1zM75 8h1v1h-1zM71 9h1v1h-1zM72 9h1v1h-1zM73 9h1v1h-1zM74 9h1v1h-1z"/><path fill="#fff8db" d="M1 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM23 2h1v1h-1zM24 2h1v1h-1zM23 3h1v1h-1zM24 3h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM27 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1z"/><path fill="#ff8569" d="M37 1h1v1h-1zM38 1h1v1h-1zM39 1h1v1h-1zM40 1h1v1h-1zM36 2h1v1h-1zM37 2h1v1h-1zM38 2h1v1h-1zM39 2h1v1h-1zM40 2h1v1h-1zM41 2h1v1h-1zM36 3h1v1h-1zM37 3h1v1h-1zM40 3h1v1h-1zM41 3h1v1h-1zM36 4h1v1h-1zM37 4h1v1h-1zM40 4h1v1h-1zM41 4h1v1h-1zM36 5h1v1h-1zM37 5h1v1h-1zM38 5h1v1h-1zM39 5h1v1h-1zM40 5h1v1h-1zM41 5h1v1h-1zM36 6h1v1h-1zM37 6h1v1h-1zM38 6h1v1h-1zM39 6h1v1h-1zM40 6h1v1h-1zM41 6h1v1h-1zM36 7h1v1h-1zM37 7h1v1h-1zM40 7h1v1h-1zM41 7h1v1h-1zM36 8h1v1h-1zM37 8h1v1h-1zM40 8h1v1h-1zM41 8h1v1h-1zM36 9h1v1h-1zM37 9h1v1h-1zM40 9h1v1h-1zM41 9h1v1h-1zM43 3h1v1h-1zM45 3h1v1h-1zM46 3h1v1h-1zM47 3h1v1h-1zM43 4h1v1h-1zM44 4h1v1h-1zM45 4h1v1h-1zM46 4h1v1h-1zM47 4h1v1h-1zM43 5h1v1h-1zM44 5h1v1h-1zM45 5h1v1h-1zM43 6h1v1h-1zM44 6h1v1h-1zM43 7h1v1h-1zM44 7h1v1h-1zM43 8h1v1h-1zM44 8h1v1h-1zM43 9h1v1h-1zM44 9h1v1h-1zM50 3h1v1h-1zM51 3h1v1h-1zM52 3h1v1h-1zM53 3h1v1h-1zM54 3h1v1h-1zM49 4h1v1h-1zM50 4h1v1h-1zM51 4h1v1h-1zM52 4h1v1h-1zM53 4h1v1h-1zM54 4h1v1h-1zM49 5h1v1h-1zM50 5h1v1h-1zM49 6h1v1h-1zM50 6h1v1h-1zM49 7h1v1h-1zM50 7h1v1h-1zM49 8h1v1h-1zM50 8h1v1h-1zM51 8h1v1h-1zM52 8h1v1h-1zM53 8h1v1h-1zM54 8h1v1h-1zM50 9h1v1h-1zM51 9h1v1h-1zM52 9h1v1h-1zM53 9h1v1h-1zM54 9h1v1h-1zM57 3h1v1h-1zM58 3h1v1h-1zM59 3h1v1h-1zM60 3h1v1h-1zM57 4h1v1h-1zM58 4h1v1h-1zM59 4h1v1h-1zM60 4h1v1h-1zM61 4h1v1h-1zM60 5h1v1h-1zM61 5h1v1h-1zM57 6h1v1h-1zM58 6h1v1h-1zM59 6h1v1h-1zM60 6h1v1h-1zM61 6h1v1h-1zM56 7h1v1h-1zM57 7h1v1h-1zM60 7h1v1h-1zM61 7h1v1h-1zM56 8h1v1h-1zM57 8h1v1h-1zM58 8h1v1h-1zM59 8h1v1h-1zM60 8h1v1h-1zM61 8h1v1h-1zM57 9h1v1h-1zM58 9h1v1h-1zM59 9h1v1h-1zM60 9h1v1h-1zM61 9h1v1h-1zM67 1h1v1h-1zM68 1h1v1h-1zM67 2h1v1h-1zM68 2h1v1h-1zM64 3h1v1h-1zM65 3h1v1h-1zM66 3h1v1h-1zM67 3h1v1h-1zM68 3h1v1h-1zM63 4h1v1h-1zM64 4h1v1h-1zM65 4h1v1h-1zM66 4h1v1h-1zM67 4h1v1h-1zM68 4h1v1h-1zM63 5h1v1h-1zM64 5h1v1h-1zM67 5h1v1h-1zM68 5h1v1h-1zM63 6h1v1h-1zM64 6h1v1h-1zM67 6h1v1h-1zM68 6h1v1h-1zM63 7h1v1h-1zM64 7h1v1h-1zM67 7h1v1h-1zM68 7h1v1h-1zM63 8h1v1h-1zM64 8h1v1h-1zM65 8h1v1h-1zM66 8h1v1h-1zM67 8h1v1h-1zM68 8h1v1h-1zM64 9h1v1h-1zM65 9h1v1h-1zM66 9h1v1h-1zM67 9h1v1h-1zM68 9h1v1h-1zM71 3h1v1h-1zM72 3h1v1h-1zM73 3h1v1h-1zM74 3h1v1h-1zM70 4h1v1h-1zM71 4h1v1h-1zM72 4h1v1h-1zM73 4h1v1h-1zM74 4h1v1h-1zM75 4h1v1h-1zM70 5h1v1h-1zM71 5h1v1h-1zM74 5h1v1h-1zM75 5h1v1h-1zM70 6h1v1h-1zM71 6h1v1h-1zM72 6h1v1h-1zM73 6h1v1h-1zM74 6h1v1h-1zM75 6h1v1h-1zM70 7h1v1h-1zM71 7h1v1h-1zM70 8h1v1h-1zM71 8h1v1h-1zM72 8h1v1h-1zM73 8h1v1h-1zM74 8h1v1h-1zM75 8h1v1h-1zM71 9h1v1h-1zM72 9h1v1h-1zM73 9h1v1h-1zM74 9h1v1h-1z"/></svg></h1>
+<p>12 islands. 36 stars. Play solo or with friends.</p>
+<div class="launch">
+<button class="bold" id="quick-mix"><i></i> Quick Blend</button>
+<button id="host"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-3q0-5 7-5t7 5v3M16 4q7 3 0 7m1 3q5 0 5 6"/></svg><span>Start a party</span></button>
+</div></div></section>
+<div class="shelf">
+          <h2>Game library <span id="count">12</span></h2>
           <div id="filters">
             <button aria-pressed="true">All</button><button aria-pressed="false">Solo</button
-            ><button aria-pressed="false">Party</button>
+            ><button aria-pressed="false">Party</button><button aria-pressed="false">Saved</button>
           </div>
         </div>
-        <div id="cards"></div>
+        <div id="cards"></div><p id="empty" hidden>Tap the heart on a game to save it here.</p>
       </main>
       <div class="workspace">
         <nav id="collection" class="game-navigation" aria-label="Game selection">
@@ -229,12 +194,12 @@
         </nav>
 
         <main class="game-card" id="games">
-          <div class="game-card-header">
+          <div class="game-card-header"><div class="port banner"></div>
             <div>
-              <p class="section-kicker" id="game-category">01 / THE CLASSICS</p>
+              <b id="island-name"></b><p class="section-kicker" id="game-category">01 / THE CLASSICS</p>
               <h2 id="game-heading" tabindex="-1">Tic-Tac-Toe</h2>
             </div>
-            <button id="restart-button" class="restart-button" type="button">
+            <button id="restart-button" aria-label="Restart" class="restart-button" type="button">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -252,7 +217,7 @@
           </div>
 
           <div
-            id="multiplayer-bar"
+            id="voyage"><span id="voyage-label" role="status"></span><div class="wake"><i></i></div><button id="stamp" title="Show star goals" aria-label="Show star goals"></button></div><div id="multiplayer-bar"
             class="multiplayer-bar"
             role="region"
             aria-label="Multiplayer controls"
@@ -288,7 +253,7 @@
                     ><b id="rush-clock"></b>
                   </div>
                   <progress id="rush-meter" max="45" value="45" aria-label="Time left"></progress>
-                  <div class="rush-box">
+                  <div id="beacons" aria-hidden="true"></div><div class="rush-box">
                     <div id="rush-art" aria-hidden="true"></div>
                     <h3 id="rush-prompt" aria-live="polite"></h3>
                   </div>
@@ -299,7 +264,7 @@
               </section>
               <section id="ttt" class="game-view" aria-labelledby="game-heading">
                 <div id="ttt-mode"></div>
-                <div id="ttt-tally"></div>
+                <button class="extra" id="raft">Raft puzzles</button><div id="ttt-tally"></div>
                 <div class="board-wrap">
                   <div id="ttt-board" class="ttt-board" aria-label="Tic-Tac-Toe game board">
                     <button class="ttt-cell" type="button" aria-label="Row 1, column 1"></button>
@@ -343,13 +308,13 @@
               </section>
 
               <section id="guess" class="game-view" hidden aria-labelledby="game-heading">
-                <p class="game-description">Find the hidden number in seven guesses.</p>
+                <p class="game-description">Locate the wreck between 1 and 100 metres. You have seven dives.</p>
                 <div class="centered-game">
-                  <div class="radar">
+                  <div class="radar"><div id="depth-map"></div>
                     <div id="scope"></div>
                     <div class="bound"><b id="floor">1</b><span>to</span><b id="ceiling">100</b></div>
                     <div id="range"><i></i></div>
-                    <div id="trail"></div>
+                    <div id="trail"></div><button id="scan" class="extra">Sonar scan · 1</button>
                   </div>
                   <form id="guess-form" class="compact-form" novalidate>
                     <label for="guess-input" class="mini-label">YOUR GUESS</label>
@@ -374,7 +339,7 @@
               </section>
 
               <section id="memory" class="game-view" hidden aria-labelledby="game-heading">
-                <div id="memory-mode"></div>
+                <div id="memory-mode"></div><button id="drift" class="extra" aria-pressed="false">Drift off</button>
                 <div class="memory-wrap">
                   <div class="memory-meta">
                     <span>MATCHED <strong id="memory-pairs">0 / 6</strong></span
@@ -390,7 +355,7 @@
               <section id="reaction" class="game-view" hidden aria-labelledby="game-heading">
                 <p class="game-description">Tap on green. Three clean starts set your median time.</p>
                 <div class="reaction-wrap">
-                  <div id="times"></div>
+                  <button id="surf" class="extra" aria-pressed="false">Double wave off</button><div id="times"></div>
                   <button id="reaction-pad" type="button" class="reaction-pad" data-state="idle">
                     <span class="reaction-symbol" aria-hidden="true"></span
                     ><strong id="reaction-pad-heading">Ready when you are.</strong
@@ -417,7 +382,7 @@
                     value="0"
                     aria-label="Questions completed"
                   ></progress>
-                  <div id="combo"></div>
+                  <div id="train-line" aria-hidden="true"><i></i></div><div id="combo"></div>
                   <div class="math-equation" id="math-equation" aria-live="polite">8 + 6 = ?</div>
                   <form id="math-form" class="compact-form" novalidate>
                     <label for="math-input" class="mini-label">YOUR ANSWER</label>
@@ -441,11 +406,11 @@
               <section id="wordle" class="game-view" hidden aria-labelledby="game-heading">
                 <p class="game-description">Six tries to find a five-letter word. Each color is a clue.</p>
                 <div id="modes">
-                  <button id="practice" aria-pressed="true">Free play</button
+                  <button id="sea-mode" aria-pressed="false">Coastal</button><button id="practice" aria-pressed="true">Free play</button
                   ><button id="daily" aria-pressed="false">Daily puzzle</button
                   ><button id="share-grid" hidden>Share grid</button>
                 </div>
-                <div id="race" hidden>
+                <button id="bottle" hidden>Open bottle clue</button><div id="race" hidden>
                   <div class="race-head">
                     <strong id="race-title">Word race</strong><strong id="race-clock"></strong>
                   </div>
@@ -484,7 +449,7 @@
                   <div id="nta-intro" class="nta-intro">
                     <p class="supporting-text"></p>
                     <div id="solo">
-                      <div id="solo-board" hidden>
+                      <div id="solo-board" hidden><div id="lantern"></div>
                         <div class="nta-head">
                           <div class="nta-topic">
                             <p class="mini-label" id="solo-label">SOLO</p>
@@ -592,7 +557,7 @@
                   </p>
                 </div>
                 <div class="info-section">
-                  <p class="section-kicker">GOOD TO KNOW</p>
+                  <p class="section-kicker">STAR GOALS</p><p id="island-info"></p></div><div class="info-section"><p class="section-kicker">GOOD TO KNOW</p>
                   <p id="game-tip">Two players can play together on the same screen. No account needed.</p>
                 </div>
                 <div class="info-bottom">
@@ -605,7 +570,8 @@
         </main>
       </div>
 
-      <div id="online-dialog" class="modal-backdrop" hidden>
+      <dialog id="passport"><button id="pass-close" aria-label="Close passport">×</button><h2>Island passport</h2><p>Choose a stop. Your best stars stay on this device.</p><div id="ports"></div></dialog>
+ <div id="online-dialog" class="modal-backdrop" hidden>
         <section class="online-dialog" role="dialog" aria-modal="true" aria-labelledby="online-dialog-title">
           <div class="dialog-head">
             <div>

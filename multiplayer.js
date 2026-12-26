@@ -126,6 +126,12 @@
   }
   function closeDialog() {
     dialog.hidden = true;
+    const origin = dialog.dataset.origin;
+    delete dialog.dataset.origin;
+    if (origin && !room) {
+      document.querySelector(".wordmark").click();
+      priorFocus = byId(origin);
+    }
     document.body.style.overflow = "";
     if (priorFocus && typeof priorFocus.focus === "function") priorFocus.focus();
   }
@@ -473,7 +479,7 @@
     roomLeave.hidden = !room;
     byId("back-room").hidden = !room || (here && !document.body.classList.contains("browse"));
     byId("back-room").textContent = "My party";
-    byId("host").textContent = room ? "Return to party" : "Start a party";
+    byId("host").lastElementChild.textContent = room ? "Return to party" : "Start a party";
     byId("enter-code").hidden = !!room;
     byId("quick-mix").hidden = !!room;
     byId("lobby").hidden = !here;
@@ -655,6 +661,9 @@
     const playing = s.phase === "playing";
     const finished = s.phase === "finished";
     const lobby = s.phase === "lobby";
+    const score=s.players.find(p=>p.id===me)?.round_score||0;
+    if(finished)voyage.finish("nta",+(score>=4)+(score>=8)+(score>=14),score+" party points");
+    else voyage.track("nta",score,14,lobby?"Festival • Party lobby":score+" party points");
 
     byId("party-settings").hidden = playing || !room.is_host;
     byId("party-vote").querySelector("label").textContent = room.is_host

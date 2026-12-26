@@ -97,6 +97,8 @@ const mix = (() => {
   function finish() {
     if (!game?.active) return;
     game.active = false;
+    voyage.finish("nta",+(game.points>=4)+(game.points>=8)+(game.points>=14),game.points+" points");
+    el("lantern").textContent="Lanterns lit · "+game.lights;
     clearInterval(interval);
     answer.blur();
     el("solo-time").textContent = "Done";
@@ -156,7 +158,10 @@ const mix = (() => {
         keys.forEach((k) => lookup.set(k, row));
       }
     });
+    voyage.track("nta",0,14,"Light the festival");
+    el("lantern").textContent="Bonus lantern · 6+ letters for +1";
     game = {
+      lights:0,
       first: a,
       second: b,
       rows,
@@ -212,17 +217,22 @@ const mix = (() => {
     const bonus = game.last !== undefined && row.side !== game.last;
     game.last = row.side;
     game.found.add(row);
-    game.points += bonus ? 2 : 1;
+    const light=norm(row.name).length>=6 && game.lights<3;
+    const gain=(bonus?2:1)+Number(light);
+    if(light) game.lights++;
+    game.points+=gain;
+    el("lantern").textContent=game.lights===3?"Festival lit · 3/3":"6+ letters for +1 · "+game.lights+"/3 lit";
+    voyage.track("nta",game.points,14,game.points+" points • "+game.lights+" lanterns");
     if (bonus) game.switches++;
     const li = document.createElement("li"),
       label = document.createElement("span"),
       pts = document.createElement("b");
     label.textContent = row.name;
-    pts.textContent = bonus ? "+2" : "+1";
+    pts.textContent = "+"+gain;
     li.append(label, pts);
     list.prepend(li);
     list.scrollTop = 0;
-    feedback.textContent = row.name + (bonus ? " · +2 switch!" : " · +1");
+    feedback.textContent = row.name+" · +"+gain+(light?" lantern!":bonus?" switch!":"");
     stats();
     cue(bonus ? "bonus" : "right");
     if (game.rows.length === game.found.size) finish();
