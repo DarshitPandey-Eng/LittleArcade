@@ -24,6 +24,7 @@ const mix = (() => {
       length = panel.querySelector(".length");
     fill(first, party ? "Vote winner or random" : "Surprise me");
     fill(second, "Surprise me", false);
+    if(!party)length.add(new Option("Free flight","0"));
     const modes = panel.querySelectorAll("button");
     let blend = false;
     function update() {
@@ -84,21 +85,21 @@ const mix = (() => {
     missed = el("solo-missed");
   let interval, game, previous;
   function cancel() {
-    clearInterval(interval);
+    clearInterval(interval); sky.solo.stop();
     game = null;
     board.hidden = el("stop-solo").hidden = true;
     setup.hidden = false;
   }
   function stats() {
-    el("solo-score").textContent = game.points + " pts";
+    el("solo-score").textContent = game.points + (game.points===1?" pt":" pts");
     el("solo-count").textContent =
       game.found.size + " found" + (game.second ? " · " + game.switches + " switches" : "");
   }
   function finish() {
     if (!game?.active) return;
-    game.active = false;
+    game.active = false; sky.solo.end();
     voyage.finish("nta",+(game.points>=4)+(game.points>=8)+(game.points>=14),game.points+" points");
-    el("lantern").textContent="Lanterns lit · "+game.lights;
+    el("lantern").textContent=game.found.size+" lanterns · "+game.links+" word links";
     clearInterval(interval);
     answer.blur();
     el("solo-time").textContent = "Done";
@@ -124,6 +125,7 @@ const mix = (() => {
   }
   function tick() {
     if (!game?.active) return;
+    if(!Number.isFinite(game.deadline))return;
     const remain = game.deadline - performance.now(),
       sec = Math.ceil(remain / 1000);
     if (sec <= 0) return finish();
@@ -161,7 +163,7 @@ const mix = (() => {
     voyage.track("nta",0,14,"Light the festival");
     el("lantern").textContent="Bonus lantern · 6+ letters for +1";
     game = {
-      lights:0,
+      lights:0,links:0,wind:"",
       first: a,
       second: b,
       rows,
@@ -169,12 +171,17 @@ const mix = (() => {
       found: new Set(),
       points: 0,
       switches: 0,
-      deadline: performance.now() + seconds * 1000,
+      deadline: seconds ? performance.now() + seconds * 1000 : Infinity,
       active: true,
     };
     el("solo-topic").textContent = [a, b].filter(Boolean).join(" + ");
     el("solo-label").textContent = b ? "SOLO · BLEND" : "SOLO · CLASSIC";
-    el("solo-progress").max = seconds * 1000;
+    sky.solo.reset();
+    el("logbook").open=false;
+    el("solo-progress").hidden=!seconds;
+    el("solo-time").classList.remove("is-low");
+    if(!seconds)el("solo-time").textContent="Free flight";
+    el("solo-progress").max = seconds * 1000||1;
     board.hidden = form.hidden = el("stop-solo").hidden = false;
     missed.hidden = setup.hidden = true;
     feedback.textContent = b ? "Switch topics for +2" : "Ready when you are!";
@@ -182,9 +189,10 @@ const mix = (() => {
     list.replaceChildren();
     stats();
     tick();
-    answer.focus();
+    answer.focus({preventScroll:true});
+    el("solo-form").scrollIntoView({block:"nearest",behavior:"instant"});
     cue("start");
-    interval = setInterval(tick, 150);
+    if(seconds)interval = setInterval(tick, 150);
   }
   function find(text) {
     const k = norm(text);
@@ -210,6 +218,7 @@ const mix = (() => {
     if (!text) return;
     const row = find(text);
     if (!row || game.found.has(row)) {
+      sky.solo.reject(text,!!row);
       feedback.textContent = row ? row.name + " already counted" : "Try another answer";
       cue("miss");
       return;
@@ -218,11 +227,17 @@ const mix = (() => {
     game.last = row.side;
     game.found.add(row);
     const light=norm(row.name).length>=6 && game.lights<3;
-    const gain=(bonus?2:1)+Number(light);
+    const word=norm(row.name),link=!!game.wind&&word[0]===game.wind;
+    if(link)game.links++;
+    const gain=(bonus?2:1)+Number(light)+Number(link);
+    const last=word.at(-1);
+    game.wind=last&&game.rows.some(r=>!game.found.has(r)&&norm(r.name)[0]===last)?last:"";
+    const reasons=[light?"Long word":"",bonus?"Topic switch":"",link?"Word link":""].filter(Boolean);
+    sky.solo.add(row.name,gain,(reasons.join(" + ")||"New answer")+" · ↑ "+gain*60+" m");
     if(light) game.lights++;
     game.points+=gain;
-    el("lantern").textContent=game.lights===3?"Festival lit · 3/3":"6+ letters for +1 · "+game.lights+"/3 lit";
-    voyage.track("nta",game.points,14,game.points+" points • "+game.lights+" lanterns");
+    el("lantern").textContent=(game.wind?"Start with "+game.wind.toUpperCase()+" for +1":"Any initial")+(game.lights<3?" · 6+ letters +1 ("+(3-game.lights)+" left)":"");
+    voyage.track("nta",game.points,14,game.points+" points • "+game.found.size+(game.found.size===1?" lantern":" lanterns"));
     if (bonus) game.switches++;
     const li = document.createElement("li"),
       label = document.createElement("span"),
@@ -232,7 +247,7 @@ const mix = (() => {
     li.append(label, pts);
     list.prepend(li);
     list.scrollTop = 0;
-    feedback.textContent = row.name+" · +"+gain+(light?" lantern!":bonus?" switch!":"");
+    feedback.textContent = row.name+" · +"+gain+(link?" link!":bonus?" switch!":light?" long word!":"");
     stats();
     cue(bonus ? "bonus" : "right");
     if (game.rows.length === game.found.size) finish();

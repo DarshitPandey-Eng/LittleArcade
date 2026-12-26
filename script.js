@@ -79,7 +79,7 @@ const gameDetails = {
     title: "Name Them All",
     category: "08 / RACE YOUR FRIENDS",
     instructions:
-      "Play solo or with 2–8 friends. Type an answer and press Enter. Each answer scores once. In Blend, switch between topics to score two points instead of one.",
+      "Launch each new answer as a lantern. Every point lifts the sky 60 m. In solo, start with the last letter of your previous answer for +1 when offered. Switch topics in Blend for +1. In rooms, everyone shares the sky.",
     tip: "Most topics accept small, unambiguous typos. Five-letter rounds require an exact word. In parties, the leading vote wins unless the host chooses a topic.",
   },
 };
@@ -1197,6 +1197,7 @@ function paintBoard(animate = false) {
     }
   }
   paintDraft();
+  window.tideSignal?.(wordGuesses, animate);
   const tint = () => {
     if (epoch !== animationEpoch) return;
     pendingReveal = 0;

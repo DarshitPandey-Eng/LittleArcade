@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="arcade.css" />
     <script src="arcade.js" defer></script>
     <script src="topics.js" defer></script>
-    <script src="mix.js" defer></script>
+    <script src="sky.js" defer></script><script src="tide.js" defer></script><script src="mix.js" defer></script>
     <link rel="stylesheet" href="mix.css" />
     <link rel="stylesheet" href="play.css" />
     <script src="play.js" defer></script>
@@ -28,7 +28,7 @@
     <script src="products.js" defer></script>
     <script src="price.js" defer></script>
     <script src="multiplayer.js" defer></script>
-  <link rel="stylesheet" href="coast.css" /><script src="coast.js" defer></script><link rel="stylesheet" href="island.css" /><script src="island.js" defer></script></head>
+  <link rel="stylesheet" href="coast.css" /><script src="coast.js" defer></script><link rel="stylesheet" href="island.css" /><script src="island.js" defer></script><link rel="stylesheet" href="tide.css" /></head>
   <body class="browse">
     <div class="app-shell">
       <header class="site-header">
@@ -473,17 +473,17 @@
                               placeholder="Type an answer"
                               aria-label="Solo answer"
                               id="solo-answer"
-                            /><button class="primary-button">Send</button>
+                            /><button class="primary-button">Launch ↑</button>
                           </div>
                         </form>
                         <p role="status" class="feedback-pill" id="solo-status"></p>
-                        <ul id="solo-list" class="nta-list"></ul>
+                        <details id="logbook"><summary>Flight log</summary><ul id="solo-list" class="nta-list"></ul></details>
                         <details id="solo-missed" hidden>
                           <summary></summary>
                           <ul class="nta-list"></ul>
                         </details>
                       </div>
-                      <div id="solo-setup">
+                      <div id="solo-setup"><div class="sky-intro"><h3>Lantern flight</h3><p>Each point lifts your words 60 m. Reach the stars at 840 m.</p></div>
                         <div class="playlist"><span>107 topics</span><span>16,743 answers</span></div>
                         <div id="solo-settings"></div>
                         <button class="primary-button" id="solo-start">Play solo</button>

@@ -142,7 +142,30 @@
           name + " restored",
         );
         status.textContent = "Postcard restored · " + mistakes + " corrections";
-        status.after(button("New postcard", start, "primary-button"));
+        board.querySelector(".postcard").classList.add("sent");
+        const print=button("Save postcard",()=>{
+          const c=document.createElement("canvas");c.width=960;c.height=640;
+          const ctx=c.getContext("2d");ctx.imageSmoothingEnabled=false;
+          ctx.fillStyle="#fff3d4";ctx.fillRect(0,0,960,640);
+          const g=ctx.createLinearGradient(0,32,0,510);
+          ["#15193d","#693e84","#ff6975","#ffbf72"].forEach((v,i)=>g.addColorStop(i/3,v));
+          ctx.fillStyle=g;ctx.fillRect(28,28,904,472);
+          ctx.fillStyle="#193865";ctx.fillRect(28,392,904,108);
+          for(let i=0;i<64;i++){
+            ctx.fillStyle=i%3?"#fce7af":"#ff9d6d";
+            ctx.fillRect(42+i*107%862,44+i*59%298,5,5);
+            ctx.fillRect(44+i*127%837,404+i*17%85,24,4);
+          }
+          for(let pass=0;pass<2;pass++)bits.forEach((on,i)=>{
+            if(!on)return;
+            ctx.fillStyle=pass?"#ffda76":"#241631";
+            ctx.fillRect(304+(i%8)*44,82+(i>>3)*44+(pass?0:10),44,44);
+          });
+          ctx.fillStyle="#15182f";ctx.font="bold 47px monospace";ctx.fillText(name,42,574);
+          ctx.font="bold 22px monospace";ctx.fillText("PAINTER’S COVE  /  LITTLE ARCADE",475,574);
+          const link=document.createElement("a");link.href=c.toDataURL();link.download=name+"-postcard.png";link.click();
+        });
+        status.after(button("New postcard", start, "primary-button"),print);
         celebrate();
       }
     };
@@ -217,17 +240,29 @@
           () => {
             const right = i === answer;
             if (right) solved++;
+            options.dataset.chosen=String(i);
+            b.classList.add("accused");
+            const evidence=document.createElement("div");
+            evidence.className="proof";
+            evidence.textContent=crew[answer]+"’s alibi fails. "+statements[answer].text+" That claim is false.";
+            const verdict=document.createElement("div");
+            verdict.className="verdict";
+            verdict.textContent="THIEF  •  "+crew[answer];
+            options.after(verdict,evidence);
+            const pin=document.createElement("b");
+            pin.className="wanted";
+            pin.textContent=crew[i];
+            tide.fly(b,verdict,pin,0,450);
             [...options.children].forEach((el, j) => {
               el.disabled = true;
+              el.style.setProperty("--reveal",j*110+"ms");
+              
               el.classList.add(j === answer ? "liar" : "honest");
               el.querySelector("small").textContent = j === answer ? "LIE" : "TRUE";
             });
-            panel.querySelector("[role=status]").textContent =
-              (right ? "Correct! " : "") +
-              crew[answer] +
-              " took it. " +
-              crew[answer] +
-              "’s claim is the only false one.";
+            const conflict=statements.findIndex((s,j)=>s.test(i)!==(i!==j));
+            evidence.textContent=right?"All three witnesses agree with your choice.":conflict===i?"If "+crew[i]+" stole it, their own statement would be true. The thief must lie.":"If "+crew[i]+" stole it, "+crew[conflict]+" would be lying too. Only the thief lies.";
+            panel.querySelector("[role=status]").textContent=crew[answer]+" took the "+item+".";
             cue(right ? "right" : "miss");
             if (round === 3) {
               voyage.finish("spy", solved, solved + " cases solved");

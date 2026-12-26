@@ -423,6 +423,7 @@
       const round = room.state.round;
       const res = await rpc("arcade_submit", { p_room: id, p_text: text });
       if (callGen !== generation || room.state.phase !== "playing" || room.state.round !== round) return;
+      if (res.result!=="correct" && res.result!=="late")sky.party.reject(text,res.result==="duplicate");
       if (res.result === "correct") {
         cue(res.points === 2 ? "bonus" : "right");
         setStatus("✓ " + res.label + (res.points === 2 ? "  +2 switch!" : "  +1 point"), "good");
@@ -746,6 +747,7 @@
     });
 
     // Answers found (and, once the round is over, the ones nobody found)
+    ntaForm.hidden=!playing; sky.party.sync(room.id+"/"+key,s.found,me,nameOf,playing,finished);
     ntaCount.textContent = s.found.length + " / " + s.total;
     const newlyFound = s.found.length > ntaFound.childElementCount;
     ntaFound.replaceChildren();

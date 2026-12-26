@@ -162,6 +162,7 @@ const priceGame = (() => {
         : ""
     }
     ${online && !target ? '<div id="price-count"></div>' : ""}`;
+    tide.weigh(root,guess,target,money);
   }
   function form(send) {
     const f = document.createElement("form");

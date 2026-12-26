@@ -217,6 +217,7 @@ const localGames = (() => {
           $("your-pick").innerHTML = icons[moves[a]];
           $("bot-pick").innerHTML = icons[moves[b]];
           $("duel-vs").textContent = tie ? "=" : "VS";
+          tide.impact(win,tie,winner);
           $("rps-you").textContent = points[0];
           $("rps-computer").textContent = points[1];
           $("rps-status").textContent = tie ? "A tie!" : win ? "Your point!" : "Byte scores!";
@@ -376,6 +377,7 @@ const localGames = (() => {
       challenge = [];
     function loadPuzzle() {
       waitingPuzzle = false;
+      one("#ttt-board .runner")?.remove();
       cells.forEach((c) => c.classList.remove("winning-cell"));
       const line = challenge[step];
       const transforms = [
@@ -425,7 +427,7 @@ const localGames = (() => {
       if (puzzle) {
         marks[i] = 1;
         const hit = !!win(marks, 1);
-        if (hit) correct++;
+        if (hit) { correct++; tide.bridge(win(marks,1)); }
         over = waitingPuzzle = true;
         draw();
         const answer = marks.slice();
@@ -502,7 +504,7 @@ const localGames = (() => {
             "%;rotate:" +
             angle +
             "deg";
-          $("ttt-board").append(bar);
+          $("ttt-board").append(bar); tide.bridge(line);
         }
         result(
           id,
@@ -519,7 +521,7 @@ const localGames = (() => {
       $("raft").textContent = "Raft puzzles";
       clearTimeout(botTimer);
       clearResult(id);
-      $("strike")?.remove();
+      $("strike")?.remove(); one("#ttt-board .runner")?.remove();
       cells.forEach((c) => c.classList.remove("winning-cell"));
       turn = 1;
       queues = [[], [], []];
@@ -553,7 +555,7 @@ const localGames = (() => {
       hint = $("guess-status");
     let secret, lo, hi, used;
     $("scan").onclick = () => {
-      $("scan").disabled = true;
+      $("scan").disabled = true; tide.scan();
       $("scan").textContent = "Sonar • " + (secret % 2 ? "Odd" : "Even") + " depth";
       cue("bonus");
       paint();
@@ -585,7 +587,7 @@ const localGames = (() => {
       lo = 1;
       hi = 100;
       used = 0;
-      $("scope").innerHTML = icons.Scope;
+      tide.depth(0,lo,hi,false); $("scope").innerHTML = icons.Scope;
       $("trail").replaceChildren();
       form.hidden = false;
       input.value = "";
@@ -646,6 +648,7 @@ const localGames = (() => {
         input.focus();
         cue(n < secret ? "right" : "key");
       }
+      tide.depth(n,lo,hi,form.hidden);
       paint();
     };
     resets[id] = reset;
@@ -697,7 +700,7 @@ const localGames = (() => {
       first = null;
       moves++;
       if (a.dataset.face === b.dataset.face) {
-        found++;
+        found++; tide.rescue(a,b,found);
         voyage.track(id, found, pairs, "Shells • " + found + " / " + pairs);
         streak++;
         best = Math.max(best, streak);
@@ -715,7 +718,7 @@ const localGames = (() => {
       } else {
         busy = true;
         streak = 0;
-        status.textContent = "Remember those two";
+        if(drift)tide.drift(a,b); status.textContent = "Remember those two";
         cue("miss");
         wait = setTimeout(() => {
           if (drift) {
@@ -736,7 +739,7 @@ const localGames = (() => {
     function reset() {
       clearTimeout(wait);
       clearResult(id);
-      grid.replaceChildren();
+      grid.replaceChildren(); tide.reef.replaceChildren();
       first = null;
       busy = false;
       found = moves = streak = best = 0;
@@ -776,7 +779,7 @@ const localGames = (() => {
       best = null;
     function show(next, title, caption) {
       pad.classList.remove("decoy");
-      state = pad.dataset.state = next;
+      state = pad.dataset.state = next; tide.ride(next,times.at(-1)||0);
       one(".reaction-symbol").innerHTML =
         icons[next === "early" ? "Byte" : next === "result" ? "Star" : "Bolt"];
       $("reaction-pad-heading").textContent = title;
@@ -933,7 +936,7 @@ const localGames = (() => {
     }
     function reset() {
       clearResult(id);
-      $("review-math")?.remove();
+      tide.train(); $("review-math")?.remove();
       load = rand(20);
       total = score = combo = best = 0;
       errors = [];
@@ -960,7 +963,7 @@ const localGames = (() => {
         status.textContent = "Use a whole number";
         return;
       }
-      const hit = Number(entry) === answer;
+      const hit = Number(entry) === answer; tide.loadCar(Number(entry),hit,answer);
       total++;
       if (cargo) load = answer;
       voyage.track(id, total, 10, "Station " + total + "/10 • " + (score + Number(hit)) + " right");
@@ -1042,7 +1045,7 @@ const localGames = (() => {
       clearTimeout(transition);
     }
     function paint() {
-      $("rush-life").innerHTML = icons.Heart.repeat(3 - strikes);
+      tide.light(points); $("rush-life").innerHTML = icons.Heart.repeat(3 - strikes);
       $("rush-life").setAttribute("aria-label", 3 - strikes + " lives remaining");
       $("rush-score").textContent = points + " / 12";
       $("beacons").innerHTML = Array.from({ length: 12 }, (_, i) =>
@@ -1137,7 +1140,7 @@ const localGames = (() => {
       phase = "revealing";
       const correct = i === key;
       if (correct) {
-        points++;
+        points++; tide.bolt(row.children[i],points);
         if (points % 4 === 0 && strikes > 0) strikes--;
         voyage.track(
           id,

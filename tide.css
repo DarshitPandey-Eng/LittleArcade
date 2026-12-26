@@ -1,0 +1,900 @@
+/* Lantern Bay */
+#games:has(#nta:not([hidden])) .game-stage {
+  padding: 14px clamp(12px, 2vw, 32px);
+}
+#games:has(#nta:not([hidden])) .game-card-header {
+  min-height: 74px;
+  padding-block: 10px;
+}
+#games:has(#nta:not([hidden])) #voyage {
+  padding-block: 4px;
+}
+#nta .nta-wrap {
+  width: min(100%, 640px);
+  margin-block: 0;
+}
+#nta .nta-intro {
+  padding: 0;
+}
+#nta .nta-intro .supporting-text:empty {
+  display: none;
+}
+#solo-setup {
+  max-width: 500px;
+}
+.sky-intro {
+  margin: 0 auto 12px;
+  border-radius: 12px;
+  border: 1px solid #baa3d958;
+  background:
+    linear-gradient(0deg, #0d0c23fb, transparent 80%),
+    url(sky.webp) center 97% / cover;
+  image-rendering: pixelated;
+  color: #fff8dd;
+  text-align: left;
+  padding: clamp(60px, 12vh, 140px) 20px 16px;
+}
+.sky-intro h3 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+.sky-intro p {
+  margin: 0;
+  font-size: 14px;
+}
+#solo-board:not([hidden]) + #solo-setup .sky-intro {
+  display: none;
+}
+.ascent {
+  position: relative;
+  margin: 8px auto 12px;
+  width: 100%;
+  isolation: isolate;
+}
+.atmosphere {
+  position: relative;
+  height: clamp(236px, 34vh, 352px);
+  overflow: hidden;
+  background: #0e1128;
+  border-radius: 12px;
+  border: 1px solid #ada9fb54;
+  box-shadow: 0 4px #0a10233d;
+  color: #fff;
+}
+.mountains,
+.skyfield,
+.atmosphere:before {
+  position: absolute;
+  inset: 0;
+}
+.mountains {
+  background: url(sky.webp) 50% var(--altitude) / 100% auto no-repeat;
+  image-rendering: pixelated;
+  transition: background-position 1.25s cubic-bezier(0.24, 0.67, 0.16, 1);
+}
+.atmosphere:before {
+  content: "";
+  background: linear-gradient(#0a082c70, transparent 28% 72%, #05081bbc);
+  z-index: 1;
+  pointer-events: none;
+}
+.skyline,
+.flight-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  left: 12px;
+  right: 12px;
+  top: 10px;
+  font: 700 12px var(--mono);
+}
+.skyline > * {
+  background: #11112bd9;
+  padding: 6px 9px;
+  border: 1px solid #ffffff30;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.skyline b {
+  color: #ffdc90;
+  white-space: nowrap;
+}
+.flight-tip {
+  top: auto;
+  bottom: 10px;
+  justify-content: center;
+  text-align: center;
+  text-shadow: 0 2px 2px #030318;
+  overflow-wrap: anywhere;
+}
+.flight {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  width: 34%;
+  left: 33%;
+  top: 27%;
+  transition:
+    top 0.7s,
+    left 0.7s,
+    opacity 0.7s;
+  transform-origin: top center;
+  z-index: 2;
+  pointer-events: none;
+}
+.flight svg {
+  height: clamp(56px, 9vh, 78px);
+  color: var(--fire);
+  filter: drop-shadow(0 0 8px var(--fire)) drop-shadow(0 0 18px #ff932d80);
+}
+.flight span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #10122df5;
+  border: 1px solid var(--fire);
+  border-radius: 7px;
+  padding: 5px 9px;
+  gap: 7px;
+  font-weight: bold;
+  font-size: clamp(14px, 1.5vw, 19px);
+  box-shadow: 0 3px #090c21;
+  max-width: 145%;
+  min-width: 0;
+}
+.flight b {
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.flight em {
+  font: 700 14px var(--mono);
+  color: #ffdd7b;
+}
+.flight[data-age="1"] {
+  left: 0;
+  top: 39%;
+}
+.flight[data-age="2"] {
+  left: 66%;
+  top: 35%;
+}
+.flight[data-age="3"] {
+  left: 10%;
+  top: 7%;
+}
+.flight[data-age="4"] {
+  left: 58%;
+  top: 6%;
+}
+.flight[data-age="5"] {
+  left: 4%;
+  top: 64%;
+}
+.flight[data-age="6"] {
+  left: 64%;
+  top: 62%;
+}
+.flight:not([data-age="0"]) {
+  scale: 0.66;
+  opacity: 0.95;
+  z-index: 1;
+}
+.flight:not([data-age="0"]) span {
+  font-size: 17px;
+  max-width: 124%;
+}
+.flight:not([data-age="0"]) b {
+  -webkit-line-clamp: 1;
+}
+.flight:is([data-age="3"], [data-age="4"], [data-age="5"], [data-age="6"]) {
+  scale: 0.44;
+  opacity: 0.86;
+}
+.ember {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  background: #fff3bf;
+  box-shadow: 0 0 7px #ff802e;
+}
+.sink {
+  position: absolute;
+  bottom: 15%;
+  left: 12%;
+  right: 12%;
+  padding: 6px;
+  background: #4d162bfa;
+  border: 1px solid #ff917e;
+  border-radius: 8px;
+  color: #ffddd7;
+  text-align: center;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  z-index: 4;
+}
+.recap {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--surface-subtle);
+  border-radius: 8px;
+  padding: 7px;
+  margin-top: 8px;
+  font: 700 12px var(--mono);
+}
+.recap button {
+  padding: 8px;
+  border-radius: 6px;
+  border: none;
+  background: var(--paint);
+  color: #151933;
+}
+.recap input {
+  flex: 1;
+  min-width: 30px;
+  width: 40%;
+  accent-color: #ff8c67;
+}
+#solo-board {
+  display: flex;
+  flex-direction: column;
+}
+#solo-board .nta-head {
+  order: -4;
+}
+#solo-progress {
+  order: -3;
+  margin: 6px 0;
+}
+#solo-board .solo-stats {
+  order: -2;
+  margin: 0;
+}
+#solo-sky {
+  order: -1;
+}
+#solo-status {
+  margin: 7px auto;
+}
+#lantern {
+  margin-bottom: 6px;
+  padding: 6px;
+  font-size: 12px;
+}
+#solo-form .primary-button {
+  white-space: nowrap;
+}
+#logbook {
+  margin: 6px 0;
+  font-size: 13px;
+}
+#logbook summary {
+  cursor: pointer;
+}
+#party-sky {
+  margin-block: 0;
+}
+#party-sky .atmosphere {
+  height: clamp(210px, 28vh, 300px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flight svg {
+    animation: swayLamp 3.3s infinite ease-in-out alternate;
+  }
+  @keyframes swayLamp {
+    from {
+      transform: translate(-3px, 0) rotate(-4deg);
+    }
+    to {
+      transform: translate(3px, -6px) rotate(4deg);
+    }
+  }
+}
+@media (max-width: 700px) {
+  .atmosphere {
+    height: clamp(210px, 32dvh, 280px);
+  }
+  .flight svg {
+    height: 56px;
+  }
+  .flight span {
+    font-size: 14px;
+    gap: 4px;
+    padding: 5px 6px;
+  }
+  .flight:not([data-age="0"]) span {
+    max-width: 132%;
+  }
+  .flight:is([data-age="3"], [data-age="4"]) {
+    top: 15%;
+  }
+  .skyline,
+  .flight-tip {
+    font-size: 11px;
+  }
+  #solo-form .primary-button {
+    padding-inline: 10px;
+  }
+}
+/* Game objects stay inside their own scene, except during short transfers. */
+.traveller {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20;
+  color: #fff;
+}
+.traveller .reef-friend {
+  width: 48px;
+  animation: none;
+}
+.cargo-no,
+.signal-letter,
+.charge {
+  display: block;
+  background: #f9c675;
+  color: #201e34;
+  padding: 6px 9px;
+  box-shadow: 0 3px #994636;
+  border-radius: 4px;
+  font: 900 20px var(--mono);
+}
+.signal-letter {
+  background: #8dfbcb;
+  box-shadow: 0 3px #18856c;
+}
+.charge {
+  background: none;
+  color: #ffc954;
+  text-shadow: 0 0 12px #ffe16a;
+  font-size: 30px;
+  box-shadow: none;
+}
+#games #guess .radar {
+  background: #0f2045;
+  padding: 9px;
+}
+#games .radar:before {
+  display: none;
+}
+.deep-sea {
+  height: clamp(145px, 22vh, 220px);
+  margin: 0 auto 8px;
+  position: relative;
+  isolation: isolate;
+  border-radius: 6px;
+  background:
+    linear-gradient(#10889555, #07133399),
+    url(isles.webp) 66.45% 99%/408% 306%;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+.zone,
+.depth-lines,
+.sub,
+.treasure {
+  position: absolute;
+}
+.depth-lines {
+  inset: 11px 10px;
+}
+.depth-lines b {
+  position: absolute;
+  transform: translateY(-50%);
+  width: 100%;
+  font: 700 10px var(--mono);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #f3fff8;
+}
+.depth-lines b:after {
+  content: "";
+  height: 1px;
+  border-top: 1px dashed #ffffff42;
+  flex: 1;
+}
+.zone {
+  left: 0;
+  right: 0;
+  background: #36e2f625;
+  border-block: 1px solid #6fffea;
+  transition:
+    top 0.65s,
+    height 0.65s;
+}
+.sub,
+.treasure {
+  left: 18%;
+  width: 20%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: top 0.8s ease;
+  background: none;
+}
+.deep-sea .sub {
+  top: 0;
+  z-index: 1;
+}
+.deep-sea .sub svg {
+  width: 75%;
+  min-width: 36px;
+  max-width: 60px;
+  flex: none;
+  filter: drop-shadow(0 2px #06152a);
+}
+.deep-sea .sub span {
+  white-space: nowrap;
+  font: 700 11px var(--mono);
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: #0a162d;
+  color: #ffda76;
+}
+.deep-sea .treasure {
+  width: 42px;
+  left: 78%;
+}
+.deep-sea .sub,
+.deep-sea .treasure {
+  margin-top: 0;
+}
+.scan-wave {
+  position: absolute;
+  left: 20%;
+  border-radius: 50%;
+  width: 44px;
+  aspect-ratio: 1;
+  border: 1px solid #80fff9;
+}
+#games #depth-map {
+  gap: 2px;
+  margin-bottom: 7px;
+}
+#games #depth-map i {
+  height: 4px;
+}
+#guess .bound b {
+  font-size: 22px;
+}
+#guess .bound {
+  margin-bottom: 3px;
+}
+.market-scale {
+  height: 100px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--surface-subtle);
+  border-radius: 9px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.market-scale > i {
+  position: absolute;
+  width: 26px;
+  height: 44px;
+  bottom: 10px;
+  background: #b4875c;
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+}
+.balance {
+  width: 62%;
+  background: #db9c55;
+  height: 6px;
+  position: relative;
+  rotate: var(--tilt);
+  border-radius: 4px;
+}
+.balance:after {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: #ffe28f;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 100%;
+  border: 2px solid #ae764a;
+}
+.balance b {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-bottom: 4px solid #fc947b;
+  padding: 3px 6px;
+  background: #262139;
+  min-width: 66px;
+  color: white;
+  font: 700 13px var(--mono);
+  border-radius: 5px;
+}
+.balance b + b {
+  left: 100%;
+  border-color: #83e6cb;
+}
+.balance small {
+  display: block;
+  color: #ffdfa1;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.market-scale.level .balance {
+  background: #63edb9;
+  box-shadow: 0 0 15px #63edb9;
+}
+.flags {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 3px auto 8px;
+  border-top: 2px solid #ac8e63;
+  width: fit-content;
+  padding-inline: 18px;
+}
+.flags b {
+  padding: 1px;
+  width: 24px;
+  height: 26px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  font: 700 15px var(--mono);
+  background: #4a526f;
+  color: #fff;
+  text-align: center;
+}
+.flags .known {
+  background: #70efc0;
+  color: #062c37;
+}
+.flags.delivered .known {
+  background: #ffdd84;
+}
+#math #train-line {
+  display: none;
+}
+.rail-yard {
+  display: flex;
+  align-items: end;
+  min-width: 0;
+  gap: 1px;
+  height: 41px;
+  padding-bottom: 5px;
+  margin: 6px auto 16px;
+  border-bottom: 4px double var(--muted);
+  width: 100%;
+  background: repeating-linear-gradient(90deg, var(--muted) 0 2px, transparent 2px 10px) bottom left/100% 4px
+    no-repeat;
+}
+.engine {
+  flex: none;
+  width: 10%;
+}
+.engine svg {
+  width: 100%;
+  display: block;
+}
+.freight {
+  width: 8.55%;
+  min-width: 0;
+  background: #ffbb84;
+  color: #281b33;
+  font: 700 clamp(10px, 1.2vw, 14px) var(--mono);
+  text-align: center;
+  border-radius: 2px;
+  line-height: 20px;
+  border-bottom: 3px solid #912e46;
+  box-shadow: 0 3px #141626;
+}
+.empty-load {
+  background: #823446;
+  color: #ffdbbc;
+}
+.aquarium {
+  display: flex;
+  height: 48px;
+  width: min(100%, 410px);
+  margin: 2px auto 12px;
+  align-items: center;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: 9px;
+  background:
+    linear-gradient(#13204944, #00294a66),
+    url(isles.webp) 99.675% 50%/408% 306%;
+  box-shadow: inset 0 0 0 1px #6fdfec91;
+}
+.aquarium:empty:before {
+  content: "Match a pair to fill the reef";
+  font: 700 12px var(--mono);
+  color: white;
+  margin: auto;
+  text-shadow: 0 2px 3px #0a0c33;
+}
+.reef-friend {
+  width: 11%;
+  filter: drop-shadow(0 2px 2px #041c3f);
+}
+.reef-friend svg {
+  width: 100%;
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aquarium .reef-friend {
+    animation: swim var(--swim) ease-in-out infinite alternate;
+  }
+  @keyframes swim {
+    0% {
+      transform: translate(-3px, 4px) rotate(8deg);
+    }
+    100% {
+      transform: translate(6px, -5px) rotate(-8deg);
+    }
+  }
+}
+.runner {
+  pointer-events: none;
+  position: absolute;
+  width: 18%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  filter: drop-shadow(0 2px 1px #161329);
+}
+.half-paper {
+  position: absolute;
+  clip-path: inset(0 0 0 50%);
+}
+#games #reaction-pad {
+  padding-bottom: 50px;
+}
+.surf-break {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  pointer-events: none;
+}
+.swell {
+  height: 30px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background:
+    radial-gradient(ellipse at 50% 100%, #167bba 55%, #a9f5ff 58% 68%, transparent 70%) 0 0/48px 24px repeat-x,
+    linear-gradient(transparent 22px, #167bba 22px);
+}
+.rider {
+  position: absolute;
+  bottom: 18px;
+  width: 12%;
+  max-width: 54px;
+  left: 6%;
+}
+.rider svg {
+  display: block;
+  width: 100%;
+}
+.surf-break[data-step="waiting"] .swell {
+  opacity: 0.45;
+}
+#beacons {
+  margin: 0 0 8px;
+}
+.towers {
+  height: 55px;
+  display: flex;
+  justify-content: space-around;
+  align-items: end;
+  margin-bottom: 5px;
+  background:
+    linear-gradient(#040d2590, #020c24bb),
+    url(isles.webp) 33.44% 0.32%/408% 306%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.watchtower {
+  width: 31px;
+  position: relative;
+  color: #ffc76d;
+}
+.watchtower svg {
+  display: block;
+  filter: brightness(calc(0.5 + 0.5 * var(--charge)));
+}
+.watchtower i {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 85px;
+  height: 20px;
+  clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%);
+  background: linear-gradient(90deg, #fff29e, transparent);
+  opacity: var(--charge);
+}
+.watchtower.lit {
+  color: #fffdd5;
+  filter: drop-shadow(0 0 5px #ffc361);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .watchtower.lit i {
+    transform-origin: left center;
+    animation: sweep 3.5s infinite ease-in-out alternate;
+  }
+  @keyframes sweep {
+    to {
+      transform: scaleX(-1);
+    }
+  }
+}
+.postcard.sent {
+  position: relative;
+  background:
+    linear-gradient(#321d46aa, #1c132b11),
+    url(isles.webp) 99.67% 0.48%/408% 306%;
+  padding: 12px;
+  border: 7px solid #fff0d2;
+  display: block;
+}
+.postcard.sent .reference {
+  display: none;
+}
+.postcard.sent .paintbox {
+  width: min(58%, 210px);
+  background: none;
+  border: none;
+  box-shadow: none;
+  gap: 0;
+  margin: auto;
+}
+.postcard.sent .pixel-cell:not(.ink) {
+  background: none;
+}
+.postcard.sent:after {
+  content: "SENT";
+  color: #862f41;
+  background: #ffe6ba;
+  border: 3px double #862f41;
+  padding: 5px 9px;
+  font: 900 18px var(--mono);
+  position: absolute;
+  top: 10px;
+  right: 6px;
+  rotate: 12deg;
+}
+#games .postcard.sent ~ .extra {
+  margin: 12px auto;
+}
+.proof {
+  font-size: 14px;
+  background: var(--surface-soft);
+  border-left: 3px solid var(--game-ink);
+  text-align: left;
+  padding: 12px 14px;
+  margin: 12px auto 0;
+  border-radius: 7px;
+}
+.suspect.liar {
+  box-shadow: inset 3px 0 #fa795f;
+}
+.suspect.accused b:before {
+  content: "◆ ";
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .suspect:disabled small,
+  .postcard.sent:after {
+    animation: seal 0.32s both var(--reveal, 0s);
+  }
+  @keyframes seal {
+    from {
+      opacity: 0;
+      transform: scale(1.75) rotate(-14deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 740px) and (max-height: 820px) {
+  #games:has(.game-view:is(#guess, #wordle, #math, #memory, #rush):not([hidden])) .game-card-header {
+    min-height: 54px;
+    padding-block: 5px;
+  }
+  #games #wordle:has(.known) .wordle-board {
+    width: clamp(122px, calc((100dvh - 505px) * 0.78), 210px);
+  }
+  .flags {
+    margin-bottom: 4px;
+  }
+  .flags b {
+    height: 20px;
+    font-size: 12px;
+  }
+  #games #guess .game-description {
+    display: none;
+  }
+  .deep-sea {
+    height: 135px;
+  }
+  .aquarium {
+    height: 38px;
+  }
+}
+.depth-lines {
+  inset: 10% 10px;
+}
+.launch-word,
+.wanted,
+.verdict {
+  font: 700 15px var(--mono);
+  background: #ffdfa3;
+  color: #321a27;
+  box-shadow: 0 3px #883636;
+  border: 2px solid #f6a76d;
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+.launch-word {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  max-width: min(74vw, 320px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.verdict {
+  margin: 14px auto 0;
+  max-width: 280px;
+  border: 3px double #81362c;
+  rotate: -2deg;
+}
+#spy #clues p {
+  background: #f7deb0;
+  color: #2e2039;
+  padding: 12px;
+  position: relative;
+  border-radius: 3px;
+  box-shadow: 0 3px #98575b;
+}
+#spy #clues p.sealed {
+  opacity: 0.65;
+}
+#spy #clues p.caught {
+  background: #ff917a;
+}
+#spy #clues p.caught:after {
+  content: "IMPOSTER";
+  display: inline-block;
+  rotate: -6deg;
+  font: bold 12px var(--mono);
+  border: 2px solid;
+  padding: 2px 5px;
+  margin-left: 8px;
+}
+#drawing .extra {
+  margin: 9px auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .verdict {
+    animation: seal 0.32s 0.4s both;
+  }
+}

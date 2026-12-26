@@ -48,6 +48,37 @@ const partyView = (() => {
     for (let i = 0; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
     ctx.stroke();
   }
+  let replayId=0;
+  const replay=make("button","Replay sketch");
+  replay.hidden=true;
+  replay.className="extra";
+  el("drawing").append(replay);
+  function stopReplay(){
+    cancelAnimationFrame(replayId);
+    replayId=0;replay.textContent="Replay sketch";
+  }
+  replay.onclick=()=>{
+    if(replayId){stopReplay();redraw();return}
+    const lines=room.state.strokes.map(s=>s.split(" ").map(Number));
+    const spans=lines.flatMap(line=>{
+      const [c,w,...points]=line;
+      if(points.length===2)return [line];
+      const result=[];
+      for(let i=2;i<points.length;i+=2)result.push([c,w,...points.slice(i-2,i+2)]);
+      return result;
+    });
+    if(!spans.length)return;
+    const start=performance.now();
+    let pos=0;
+    ctx.clearRect(0,0,800,500);
+    replay.textContent="Show finished sketch";
+    const frame=now=>{
+      const end=Math.min(spans.length,Math.ceil(spans.length*(now-start)/Math.min(6500,1200+spans.length*9)));
+      while(pos<end)ink(spans[pos++]);
+      if(pos===spans.length){stopReplay();redraw()}else replayId=requestAnimationFrame(frame);
+    };
+    replayId=requestAnimationFrame(frame);
+  };
   function redraw() {
     ctx.clearRect(0, 0, 800, 500);
     for (const line of room.state.strokes) ink(line.split(" ").map(Number));
@@ -158,7 +189,9 @@ const partyView = (() => {
     const artist = s.artist === room.me,
       role = room.private?.word,
       min = spy ? 3 : 2;
-    const key = room.id + "/" + s.round;
+    const key = room.id + "/" + s.game + "/" + s.round;
+    replay.hidden=spy||!end||!s.strokes?.length;
+    if(key!==roundKey||!end)stopReplay();
     if (key !== roundKey) {
       roundKey = key;
       voyage.track(s.game,0,1,spy?"Find the stowaway":"Paint the secret");
@@ -219,8 +252,12 @@ const partyView = (() => {
           ),
         ),
       );
+      [...el("clues").children].forEach((card,i)=>{
+        card.classList.toggle("caught",end&&s.players[i].id===s.actor);
+        card.classList.toggle("sealed",!s.clues[s.players[i].id]);
+      });
       votes(room.ms_left);
-    } else if (!spy && (playing || end)) redraw();
+    } else if (!spy && (playing || end)&&!replayId) redraw();
     el("roster").replaceChildren(
       ...s.players.map((p) => make("span", p.name + (p.id === room.me ? " (you)" : "") + " · " + p.score)),
     );

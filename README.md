@@ -1,4 +1,24 @@
-# Little Arcade 8.0
+# Little Arcade 9.0
+
+## Lantern flight
+
+Open Name Them All, choose Fruits and select Free flight for an untimed round. Try Apple, Banana and Apricot. Each point adds 60 metres. Banana earns a length bonus. Apricot gets the length bonus and starts with the last letter of Banana. The round should show three lanterns and 360 metres. The optional initial is shown only if an unused match exists. Duplicates and misses cannot move the camera. The three long-answer bonuses and word links are solo rules. Blend still gives an extra point for changing topics.
+
+Reach Moonrise at 240 m, Aurora at 480 m and Star sea at 840 m. End a round to scrub through the flight or replay it. Reduced motion uses a step-by-step review. The flight log contains every accepted word even when older lanterns move offscreen. In rooms everyone follows the same server-confirmed answers and altitude. Your own lanterns are orange and other players’ are blue. Shared altitude is separate from individual scores.
+
+## Island interactions
+
+- Number Guess moves the sub to the submitted depth and shades unexplored water. Sonar emits a pulse. The chest appears at the end.
+- Guess the Price weighs a locked guess against the market value. The heavier side drops.
+- Wordle collects correctly placed letters on signal flags. Quick Math loads answers on the train and marks missed deliveries.
+- Memory Match releases pairs into the reef. In Drift, missed cards trade places.
+- Tic-Tac-Toe sends a crab across winning squares. Rock Paper Scissors shows a different impact for each winning move.
+- Reaction Test places your surfer according to reaction time. Arcade Rush charges three lighthouses.
+- Complete a solo sketch to save a postcard as PNG. Replay a finished party drawing from its strokes.
+- The solo Ghost Ship verdict explains why a wrong accusation fails. Party results reveal the imposter.
+
+Deploy sky.webp, sky.js, tide.css and tide.js with all the other static assets. No database changes are needed from v8. Offline and room tests run against the local build. The standalone HTML bundles the images, scripts and styles for solo play. Rooms still require an internet connection and the existing backend.
+
 
 ## Island passport
 
@@ -87,6 +107,7 @@ For the local database and three-browser test, install Node 22 or newer and run 
 
 ```sh
 npm install --no-save @electric-sql/pglite@0.6.3 playwright-core@1.66.1
+CHROME_PATH=/path/to/chromium node tests/lantern.mjs
 CHROME_PATH=/path/to/chromium node tests/voyage.mjs
 CHROME_PATH=/path/to/chromium node tests/local.mjs
 node tests/party.mjs
